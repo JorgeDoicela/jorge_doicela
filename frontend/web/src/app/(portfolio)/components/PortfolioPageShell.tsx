@@ -26,7 +26,7 @@ export function PortfolioPageShell({
               {title}
             </h1>
             {subtitle && (
-              <p className="text-muted text-xs md:text-sm font-light max-w-2xl leading-relaxed">
+              <p className="text-muted text-[13px] md:text-sm font-light max-w-2xl leading-relaxed">
                 {subtitle}
               </p>
             )}

@@ -32,7 +32,7 @@ export function LanguageToggle({
       type="button"
       onClick={toggleLanguage}
       disabled={isPending}
-      className={`px-2 py-1 rounded-md text-foreground/75 hover:text-gold-300 hover:bg-gold-300/10 active:scale-95 transition-all duration-200 cursor-pointer text-xs font-mono tracking-wider outline-none focus:outline-none disabled:opacity-50 select-none ${className}`}
+      className={`px-2 py-1 rounded-md text-foreground/75 hover:text-gold-300 hover:bg-gold-300/10 active:scale-95 transition-all duration-200 cursor-pointer text-[13px] font-mono tracking-wider outline-none focus:outline-none disabled:opacity-50 select-none ${className}`}
       aria-label={`${tNav('toggleLang')} (${locale.toUpperCase()})`}
       id={id}
     >

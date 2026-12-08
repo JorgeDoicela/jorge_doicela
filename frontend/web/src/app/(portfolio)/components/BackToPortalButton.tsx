@@ -36,11 +36,11 @@ export function BackToPortalButton({
     }
   }, []);
 
-  const sharedClasses = `group inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-mono tracking-wider uppercase text-foreground/70 hover:text-gold-200 hover:bg-foreground/5 active:scale-95 transition-all duration-200 cursor-pointer select-none outline-none focus:outline-none ${className}`;
+  const sharedClasses = `group inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[13px] font-mono tracking-wider uppercase text-foreground/75 hover:text-gold-200 hover:bg-foreground/5 active:scale-95 transition-all duration-200 cursor-pointer select-none outline-none focus:outline-none ${className}`;
 
   const arrowEl = showArrow ? (
     <ArrowLeft
-      className={`w-3.5 h-3.5 text-gold-300 transition-transform duration-200 group-hover:-translate-x-0.5 ${arrowClassName}`}
+      className={`w-4 h-4 text-gold-300 transition-transform duration-200 group-hover:-translate-x-0.5 ${arrowClassName}`}
     />
   ) : null;
 

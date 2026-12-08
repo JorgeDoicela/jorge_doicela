@@ -245,7 +245,7 @@ function HelicalCard({
 
           {/* Cabecera */}
           <div className="relative flex flex-col gap-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-gold-400/85">
+            <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-gold-400/85">
               {typeLabel}
             </span>
 
@@ -258,7 +258,7 @@ function HelicalCard({
                   href={item.companyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors"
                 >
                   <span>{item.companyUrl.replace(/^https?:\/\//, '')}</span>
                   <ArrowUpRight className="w-3 h-3" />
@@ -267,7 +267,7 @@ function HelicalCard({
             </div>
 
             {/* Subtítulo y periodo integrados dentro de la tarjeta (sin duplicar texto) */}
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
               <span className={isPrimary ? 'text-gold-400 font-semibold' : 'text-foreground/75'}>
                 {item.subtitle}
               </span>
@@ -282,7 +282,7 @@ function HelicalCard({
           </div>
 
           {/* Descripción */}
-          <p className="relative text-xs sm:text-sm text-foreground/85 font-light leading-relaxed">
+          <p className="relative text-[13.5px] sm:text-[14.5px] text-foreground/85 font-light leading-relaxed">
             {item.description}
           </p>
 
@@ -290,7 +290,7 @@ function HelicalCard({
           {item.highlights && item.highlights.length > 0 && (
             <div className="relative space-y-2.5">
               {highlightsLabel && (
-                <span className="text-[10px] font-mono uppercase tracking-widest text-gold-400/90 block">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-gold-400/90 block">
                   {highlightsLabel}
                 </span>
               )}
@@ -298,9 +298,9 @@ function HelicalCard({
                 {item.highlights.map((highlight, hIdx) => (
                   <li
                     key={hIdx}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-muted font-light leading-relaxed"
+                    className="flex items-start gap-2.5 text-[13px] sm:text-sm text-muted font-light leading-relaxed"
                   >
-                    <span className="text-gold-400/75 font-mono text-[10px] mt-1 shrink-0">
+                    <span className="text-gold-400/75 font-mono text-[11px] mt-0.5 shrink-0">
                       0{hIdx + 1}
                     </span>
                     <span>{highlight}</span>
@@ -312,9 +312,9 @@ function HelicalCard({
 
           {/* Stack Tecnológico */}
           {item.technologies && item.technologies.length > 0 && (
-            <div className="relative pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-foreground/75">
+            <div className="relative pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-mono text-foreground/80">
               {stackUsedLabel && (
-                <span className="text-[10px] uppercase tracking-wider text-muted mr-1">
+                <span className="text-[11px] uppercase tracking-wider text-muted mr-1">
                   {stackUsedLabel}:
                 </span>
               )}

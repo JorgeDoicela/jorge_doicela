@@ -233,7 +233,7 @@ export const TerminalConsole: React.FC = () => {
             {/* 1. Modo Simulado / Guiado */}
             <button
               onClick={() => setTerminalMode('simulated')}
-              className={`flex items-center px-2.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
+              className={`flex items-center px-3 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-[13px] font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
                 terminalMode === 'simulated'
                   ? 'bg-surface border border-border-gold text-gold-200 shadow-sm'
                   : 'text-muted hover:text-foreground hover:bg-white/[0.04]'
@@ -245,7 +245,7 @@ export const TerminalConsole: React.FC = () => {
             {/* 2. Modo Sandbox VPS (AWS) */}
             <button
               onClick={() => setTerminalMode('vps')}
-              className={`flex items-center px-2.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
+              className={`flex items-center px-3 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-[13px] font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
                 terminalMode === 'vps'
                   ? 'bg-surface border border-border-gold text-gold-200 shadow-sm'
                   : 'text-muted hover:text-gold-200 hover:bg-white/[0.04]'
@@ -257,7 +257,7 @@ export const TerminalConsole: React.FC = () => {
             {/* 3. Modo Sandbox Servidor Casero (Túnel) */}
             <button
               onClick={() => setTerminalMode('tunnel')}
-              className={`flex items-center px-2.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
+              className={`flex items-center px-3 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-[13px] font-mono font-medium transition-all duration-200 cursor-pointer shrink-0 ${
                 terminalMode === 'tunnel'
                   ? 'bg-surface border border-border-gold text-gold-200 shadow-sm'
                   : 'text-muted hover:text-gold-200 hover:bg-white/[0.04]'
@@ -422,7 +422,7 @@ const SinglePane: React.FC<SinglePaneProps> = ({
     >
       {/* Cabecera del panel en modo split */}
       {isSplit && (
-        <div className="flex items-center justify-between pb-1.5 mb-2 text-[10px] font-mono select-none shrink-0">
+        <div className="flex items-center justify-between pb-1.5 mb-2 text-xs font-mono select-none shrink-0">
           <div className="flex items-center gap-1.5">
             <span
               className={`w-1.5 h-1.5 rounded-full ${
@@ -450,7 +450,7 @@ const SinglePane: React.FC<SinglePaneProps> = ({
       <div
         ref={containerRef}
         onClick={handlePaneClick}
-        className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2 select-text whitespace-pre-wrap leading-relaxed text-foreground/85 font-mono text-xs scrollbar-thin scrollbar-thumb-border-gold hover:scrollbar-thumb-gold-500/40"
+        className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2 select-text whitespace-pre-wrap leading-relaxed text-foreground/85 font-mono text-[13px] scrollbar-thin scrollbar-thumb-border-gold hover:scrollbar-thumb-gold-500/40"
       >
         {pane.history.map((item) => {
           if (item.type === 'command') {
@@ -511,9 +511,9 @@ const SinglePane: React.FC<SinglePaneProps> = ({
 
         {/* Sugerencias de autocompletado */}
         {completions.length > 0 && isActive && (
-          <div className="p-2.5 my-2 rounded-lg bg-surface-raised border border-gold-400/30 text-xs animate-fade-in">
-            <div className="text-gold-300 font-semibold mb-1.5 flex items-center gap-1.5 text-[11px]">
-              <TerminalIcon className="w-3 h-3" />
+          <div className="p-2.5 my-2 rounded-lg bg-surface-raised border border-gold-400/30 text-sm animate-fade-in">
+            <div className="text-gold-300 font-semibold mb-1.5 flex items-center gap-1.5 text-xs">
+              <TerminalIcon className="w-3.5 h-3.5" />
               <span>{t('suggestions')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -531,7 +531,7 @@ const SinglePane: React.FC<SinglePaneProps> = ({
                     }
                     inputRef.current?.focus({ preventScroll: true });
                   }}
-                  className="px-2 py-0.5 rounded bg-background/80 hover:bg-gold-400/20 text-foreground/90 hover:text-gold-200 border border-border/50 text-[10px] transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-background/80 hover:bg-gold-400/20 text-foreground/90 hover:text-gold-200 border border-border/50 text-xs transition-colors cursor-pointer"
                 >
                   {comp}
                 </button>
@@ -546,7 +546,7 @@ const SinglePane: React.FC<SinglePaneProps> = ({
         onSubmit={handleSubmit}
         className="flex items-center mt-2.5 border-t border-border/40 pt-2.5 shrink-0"
       >
-        <span className="text-gold-300 font-semibold select-none mr-2 text-xs md:text-sm shrink-0">
+        <span className="text-gold-300 font-semibold select-none mr-2 text-[13px] md:text-sm shrink-0">
           jorge@debian:{pane.cwd || '~'}$
         </span>
         <input
@@ -555,7 +555,7 @@ const SinglePane: React.FC<SinglePaneProps> = ({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-1 bg-transparent text-foreground border-none outline-none focus:ring-0 p-0 font-mono placeholder-foreground/30 text-xs md:text-sm"
+          className="flex-1 bg-transparent text-foreground border-none outline-none focus:ring-0 p-0 font-mono placeholder-foreground/30 text-[13px] md:text-sm"
           placeholder={t('placeholder')}
           autoComplete="off"
           spellCheck="false"

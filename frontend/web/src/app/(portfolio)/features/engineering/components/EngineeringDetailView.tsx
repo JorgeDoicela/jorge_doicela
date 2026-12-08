@@ -49,7 +49,7 @@ export function EngineeringDetailView({
         <button
           type="button"
           onClick={() => setActiveDomain('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
+          className={`px-3 py-1.5 rounded-lg text-[13px] font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
             activeDomain === 'all'
               ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
               : 'text-foreground/70 hover:text-foreground hover:bg-foreground/5 border border-border/40'
@@ -63,7 +63,7 @@ export function EngineeringDetailView({
             key={dom}
             type="button"
             onClick={() => setActiveDomain(dom)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
               activeDomain === dom
                 ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
                 : 'text-foreground/70 hover:text-foreground hover:bg-foreground/5 border border-border/40'
@@ -92,13 +92,13 @@ export function EngineeringDetailView({
                     </h3>
                   </div>
                   {pillar.badge && (
-                    <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-gold-400/90 shrink-0">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-gold-400/90 shrink-0">
                       {pillar.badge}
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs sm:text-sm text-foreground/85 font-light leading-relaxed">
+                <p className="text-[13.5px] sm:text-[14.5px] text-foreground/85 font-light leading-relaxed">
                   {pillar.summary}
                 </p>
 
@@ -107,9 +107,9 @@ export function EngineeringDetailView({
                     {pillar.details.map((detail, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 text-xs text-muted font-light leading-relaxed"
+                        className="flex items-start gap-2.5 text-[13px] text-muted font-light leading-relaxed"
                       >
-                        <span className="text-gold-400/80 font-mono text-[10px] mt-0.5 shrink-0">
+                        <span className="text-gold-400/80 font-mono text-[11px] mt-0.5 shrink-0">
                           0{idx + 1}
                         </span>
                         <span>{detail}</span>
@@ -124,10 +124,10 @@ export function EngineeringDetailView({
                   <div className="grid grid-cols-3 gap-4">
                     {pillar.metrics.map((metric, mIdx) => (
                       <div key={mIdx} className="flex flex-col gap-0.5">
-                        <span className="text-[10px] font-mono text-muted truncate">
+                        <span className="text-[11px] font-mono text-muted truncate">
                           {metric.label}
                         </span>
-                        <span className="text-xs font-mono text-gold-300 font-semibold">
+                        <span className="text-[13px] font-mono text-gold-300 font-semibold">
                           {metric.value}
                         </span>
                       </div>
@@ -136,7 +136,7 @@ export function EngineeringDetailView({
                 )}
 
                 {pillar.technologies && pillar.technologies.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-foreground/75">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-foreground/80">
                     {pillar.technologies.map((tech, tIdx) => (
                       <React.Fragment key={tIdx}>
                         {tIdx > 0 && <span className="text-gold-400/50 select-none">•</span>}

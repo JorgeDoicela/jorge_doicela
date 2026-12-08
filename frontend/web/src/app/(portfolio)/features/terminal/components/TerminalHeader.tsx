@@ -63,7 +63,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
         </div>
 
         {/* Pestañas tmux */}
-        <div className="flex items-center gap-1.5 font-mono text-[11px]">
+        <div className="flex items-center gap-1.5 font-mono text-xs">
           {tabs.map((tab, idx) => {
             const isActive = tab.id === activeTabId;
             return (
@@ -113,7 +113,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
         {onToggleSplit && (
           <button
             onClick={onToggleSplit}
-            className={`px-2 py-1 rounded-md border text-[11px] font-mono transition-colors ${
+            className={`px-2.5 py-1 rounded-md border text-xs font-mono transition-colors ${
               isSplit
                 ? 'bg-surface-raised border-border-gold text-gold-200 font-medium'
                 : 'border-border-gold/60 text-muted hover:text-gold-200 hover:bg-surface-raised'

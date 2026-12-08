@@ -73,12 +73,12 @@ export const TerminalClipboardFooter: React.FC<TerminalClipboardFooterProps> = (
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="absolute bottom-[54px] right-4 sm:right-48 w-80 sm:w-96 p-4 rounded-lg bg-surface border border-border-gold shadow-2xl z-50 text-foreground font-sans text-xs leading-relaxed animate-fade-in"
+            className="absolute bottom-[54px] right-4 sm:right-48 w-80 sm:w-96 p-4 rounded-lg bg-surface border border-border-gold shadow-2xl z-50 text-foreground font-sans text-sm leading-relaxed animate-fade-in"
           >
-            <p className="font-medium text-foreground mb-2 text-[12px]">
+            <p className="font-medium text-foreground mb-2 text-sm">
               {t('clipboardTooltipP1')}
             </p>
-            <p className="text-muted text-[11px] leading-normal font-light">
+            <p className="text-muted text-xs leading-normal font-light">
               {t('clipboardTooltipP2')}
             </p>
             {/* Flecha indicadora */}
@@ -106,7 +106,7 @@ export const TerminalClipboardFooter: React.FC<TerminalClipboardFooterProps> = (
         <button
           type="button"
           onClick={onCopy}
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-border-gold/60 hover:border-gold-400/60 text-foreground/85 hover:text-gold-300 text-[11px] font-mono font-medium transition-all cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-border-gold/60 hover:border-gold-400/60 text-foreground/85 hover:text-gold-300 text-xs font-mono font-medium transition-all cursor-pointer"
           title={t('copyFromTerminal')}
         >
           {copied ? (
@@ -126,7 +126,7 @@ export const TerminalClipboardFooter: React.FC<TerminalClipboardFooterProps> = (
         <button
           type="button"
           onClick={onPaste}
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-border-gold/60 hover:border-gold-400/60 text-foreground/85 hover:text-gold-300 text-[11px] font-mono font-medium transition-all cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-border-gold/60 hover:border-gold-400/60 text-foreground/85 hover:text-gold-300 text-xs font-mono font-medium transition-all cursor-pointer"
           title={t('pasteIntoTerminal')}
         >
           {pasted ? (

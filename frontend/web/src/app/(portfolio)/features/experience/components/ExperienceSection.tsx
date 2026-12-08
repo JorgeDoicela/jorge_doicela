@@ -35,7 +35,7 @@ export function ExperienceSection({
           {viewAllHref && (
             <PortfolioLink
               href={viewAllHref}
-              className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
+              className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
             >
               <span>{tExp('viewAll')}</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -53,7 +53,7 @@ export function ExperienceSection({
               />
               <div className="flex flex-wrap justify-between items-start gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-mono text-foreground font-semibold">
+                  <h3 className="text-[15px] font-mono text-foreground font-semibold">
                     {item.title}
                   </h3>
                   {item.companyUrl && (
@@ -61,7 +61,7 @@ export function ExperienceSection({
                       href={item.companyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 text-[10px] font-mono text-gold-400 hover:text-gold-200 transition-colors"
+                      className="inline-flex items-center gap-0.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors"
                     >
                       <span>{item.companyUrl.replace(/^https?:\/\//, '')}</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -69,7 +69,7 @@ export function ExperienceSection({
                   )}
                 </div>
                 <span
-                  className={`text-[10px] font-mono uppercase ${
+                  className={`text-[11px] font-mono uppercase ${
                     idx === 0 ? 'text-gold-400' : 'text-muted'
                   }`}
                 >
@@ -77,7 +77,7 @@ export function ExperienceSection({
                   {idx === 0 && item.period ? ` • ${item.period}` : ''}
                 </span>
               </div>
-              <p className="text-muted text-xs md:text-sm leading-relaxed font-light">
+              <p className="text-muted text-[13.5px] md:text-[14.5px] leading-relaxed font-light">
                 {item.description}
               </p>
             </div>
@@ -98,11 +98,11 @@ export function ExperienceSection({
                 key={edu.id}
                 className={idx > 0 ? 'border-t border-border/30 pt-4' : ''}
               >
-                <h3 className="text-xs md:text-sm font-mono text-foreground font-semibold">
+                <h3 className="text-[13.5px] md:text-[14.5px] font-mono text-foreground font-semibold">
                   {edu.title}
                 </h3>
                 <p
-                  className={`text-[10px] font-mono mt-1 ${
+                  className={`text-[11px] font-mono mt-1 ${
                     idx === 0 ? 'text-gold-400' : 'text-muted'
                   }`}
                 >

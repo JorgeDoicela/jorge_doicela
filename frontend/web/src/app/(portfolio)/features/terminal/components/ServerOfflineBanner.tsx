@@ -136,7 +136,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
           <div className="w-8 h-8 rounded-lg bg-surface-raised border border-border-gold flex items-center justify-center text-gold-300 shadow-sm">
             <Cpu className="w-4 h-4 text-gold-300" />
           </div>
-          <span className="text-gold-300 font-mono text-[11px] font-semibold tracking-wider uppercase">
+          <span className="text-gold-300 font-mono text-xs font-semibold tracking-wider uppercase">
             {isSubmitted ? t('deliveredBadge') : t('serverOfflineBadge')}
           </span>
         </div>
@@ -149,14 +149,14 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
             <h3 className="text-base sm:text-lg font-medium text-foreground font-mono tracking-tight">
               {t('successTitle')}
             </h3>
-            <p className="text-xs sm:text-sm text-muted font-light leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-muted font-light leading-relaxed">
               {t('successDesc')}
             </p>
           </div>
 
           {/* Aviso claro si el servidor aún no responde */}
           {retryFailed && !isConnecting && !isRetrying && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-raised border border-gold-400/30 text-gold-300 text-xs font-mono animate-fade-in">
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-raised border border-gold-400/30 text-gold-300 text-[13px] font-mono animate-fade-in">
               <AlertCircle className="w-4 h-4 shrink-0 text-gold-400" />
               <span>{t('retryFailedDesc')}</span>
             </div>
@@ -166,7 +166,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
             <button
               type="button"
               onClick={handleBackToPortfolio}
-              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface border border-border-gold/60 hover:border-gold-400/60 text-muted hover:text-foreground text-xs font-mono transition-all cursor-pointer text-center"
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface border border-border-gold/60 hover:border-gold-400/60 text-muted hover:text-foreground text-[13px] font-mono transition-all cursor-pointer text-center"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t('backToPortfolio')}</span>
@@ -176,7 +176,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
               <button
                 onClick={handleRetry}
                 disabled={isConnecting || isRetrying}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-background font-semibold text-xs font-mono transition-all shadow-md hover:scale-105 disabled:opacity-75 cursor-pointer"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-background font-semibold text-[13px] font-mono transition-all shadow-md hover:scale-105 disabled:opacity-75 cursor-pointer"
               >
                 {isConnecting || isRetrying ? (
                   <>
@@ -200,7 +200,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
             <h3 className="text-base sm:text-lg font-medium text-foreground font-mono tracking-tight">
               {t('serverOfflineTitle')}
             </h3>
-            <p className="text-xs sm:text-sm text-muted font-light leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-muted font-light leading-relaxed">
               {t('serverOfflineDesc')}
             </p>
           </div>
@@ -211,7 +211,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
               <button
                 type="button"
                 onClick={() => setShowOptionalFields(!showOptionalFields)}
-                className="flex items-center gap-1.5 text-xs text-gold-300 hover:text-gold-200 font-mono transition-colors cursor-pointer py-1"
+                className="flex items-center gap-1.5 text-[13px] text-gold-300 hover:text-gold-200 font-mono transition-colors cursor-pointer py-1"
               >
                 {showOptionalFields ? (
                   <ChevronUp className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
                         onChange={(e) => setName(e.target.value)}
                         placeholder={t('optionalName')}
                         maxLength={100}
-                        className="w-full text-xs font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors"
+                        className="w-full text-[13px] font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors"
                       />
                     </div>
                     <div>
@@ -245,7 +245,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
                         onChange={(e) => setContact(e.target.value)}
                         placeholder={t('optionalContact')}
                         maxLength={150}
-                        className="w-full text-xs font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors"
+                        className="w-full text-[13px] font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -257,7 +257,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
                       placeholder={t('optionalNote')}
                       maxLength={500}
                       rows={2}
-                      className="w-full text-xs font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors resize-none"
+                      className="w-full text-[13px] font-mono px-3.5 py-2.5 rounded-md bg-background border border-border-gold text-foreground placeholder:text-muted focus:border-gold-400 focus:outline-none transition-colors resize-none"
                     />
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
 
             {/* Mensaje de error si falla */}
             {submitError && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-raised border border-red-500/40 text-red-400 text-xs font-mono">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-raised border border-red-500/40 text-red-400 text-[13px] font-mono">
                 <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
                 <span>{submitError}</span>
               </div>
@@ -277,7 +277,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
               <button
                 type="button"
                 onClick={handleBackToPortfolio}
-                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface border border-border-gold/60 hover:border-gold-400/60 text-muted hover:text-foreground text-xs font-mono transition-all cursor-pointer text-center"
+                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface border border-border-gold/60 hover:border-gold-400/60 text-muted hover:text-foreground text-[13px] font-mono transition-all cursor-pointer text-center"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t('backToPortfolio')}</span>
@@ -286,7 +286,7 @@ export const ServerOfflineBanner: React.FC<ServerOfflineBannerProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-background font-semibold text-xs font-mono transition-all shadow-lg hover:shadow-gold-400/20 disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-background font-semibold text-[13px] font-mono transition-all shadow-lg hover:shadow-gold-400/20 disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

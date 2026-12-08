@@ -30,10 +30,10 @@ export function PortfolioHeader() {
             onClick={toggleMobile}
             aria-label={isMobileOpen ? tNav('closeMobile') : tNav('openMobile')}
             aria-expanded={isMobileOpen}
-            className="lg:hidden p-1.5 rounded-md text-foreground/75 hover:text-gold-300 hover:bg-gold-300/10 active:scale-95 transition-all duration-200 cursor-pointer outline-none focus:outline-none -ml-1.5"
+            className="lg:hidden p-2 rounded-md text-foreground/75 hover:text-gold-300 hover:bg-gold-300/10 active:scale-95 transition-all duration-200 cursor-pointer outline-none focus:outline-none -ml-1.5"
             id="portfolio-header-mobile-menu-trigger"
           >
-            <Menu className="w-4 h-4 text-gold-300" />
+            <Menu className="w-5 h-5 text-gold-300" />
           </button>
 
           {/* Palabra PORTAL: sin flecha en móvil (< lg) junto a las 3 líneas, con flecha clásica en PC (lg+) */}

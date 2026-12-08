@@ -47,7 +47,7 @@ export function StackDetailView({ items }: StackDetailViewProps) {
         <button
           type="button"
           onClick={() => setActiveCategory('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
+          className={`px-3 py-1.5 rounded-lg text-[13px] font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
             activeCategory === 'all'
               ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
               : 'text-foreground/70 hover:text-foreground hover:bg-foreground/5 border border-border/40'
@@ -61,7 +61,7 @@ export function StackDetailView({ items }: StackDetailViewProps) {
             key={cat}
             type="button"
             onClick={() => setActiveCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-mono tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
               activeCategory === cat
                 ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
                 : 'text-foreground/70 hover:text-foreground hover:bg-foreground/5 border border-border/40'
@@ -93,11 +93,11 @@ export function StackDetailView({ items }: StackDetailViewProps) {
                     key={item.id}
                     className="p-5 rounded-xl border border-border/60 bg-surface/40 hover:bg-surface hover:border-gold-300/40 transition-all duration-200 flex flex-col gap-2.5"
                   >
-                    <h3 className="text-sm font-mono text-foreground font-semibold">
+                    <h3 className="text-[15px] font-mono text-foreground font-semibold">
                       {item.name}
                     </h3>
                     {item.summary && (
-                      <p className="text-xs text-muted font-light leading-relaxed">
+                      <p className="text-[13px] text-muted font-light leading-relaxed">
                         {item.summary}
                       </p>
                     )}

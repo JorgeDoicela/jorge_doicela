@@ -18,12 +18,12 @@ export async function ContactTeaserSection({
   return (
     <section id="contact" className="flex flex-col gap-5 scroll-mt-24">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl md:text-3xl font-light text-foreground">
+        <h2 className="text-2xl font-light text-foreground">
           {tContact('thesisTitle')}
         </h2>
         <PortfolioLink
           href={href}
-          className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
+          className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
         >
           <span>{tContact('viewAll')}</span>
           <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -42,17 +42,17 @@ export async function ContactTeaserSection({
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-muted font-light leading-relaxed">
+          <p className="text-[13.5px] md:text-[14.5px] text-muted font-light leading-relaxed">
             {tContact('thesisDesc')}
           </p>
 
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-foreground/80 group-hover:text-gold-300 transition-colors w-fit">
+          <div className="inline-flex items-center gap-2 text-[13px] font-mono text-foreground/85 group-hover:text-gold-300 transition-colors w-fit">
             <Mail className="w-3.5 h-3.5 text-gold-400" />
             <span>{email}</span>
           </div>
         </div>
 
-        <div className="inline-flex items-center pb-1 border-b border-gold-400/60 group-hover:border-gold-300 text-xs font-mono text-gold-200 transition-colors shrink-0 w-fit">
+        <div className="inline-flex items-center pb-1 border-b border-gold-400/60 group-hover:border-gold-300 text-[13px] font-mono text-gold-200 transition-colors shrink-0 w-fit">
           <span>{tContact('launchCta')}</span>
         </div>
       </PortfolioLink>

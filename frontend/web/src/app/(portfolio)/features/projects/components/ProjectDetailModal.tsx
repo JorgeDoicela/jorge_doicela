@@ -88,7 +88,7 @@ export function ProjectDetailModal({ project, isOpen, onClose }: ProjectDetailMo
       {/* Cabecera Superior Fija del Proyecto */}
       <header className="relative z-20 w-full px-6 sm:px-10 md:px-14 pt-6 sm:pt-8 pb-3 flex items-start justify-between gap-4 pointer-events-none">
         <div className="flex flex-col gap-1.5 pointer-events-auto min-w-0">
-          <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-gold-400 font-semibold">
+          <span className="text-xs font-mono uppercase tracking-[0.16em] text-gold-400 font-semibold">
             {project.role}
           </span>
           <h2
@@ -224,7 +224,7 @@ export function ProjectDetailModal({ project, isOpen, onClose }: ProjectDetailMo
                 type="button"
                 onClick={() => goTo(index)}
                 aria-current={active ? 'step' : undefined}
-                className={`flex items-center px-3 py-1.5 rounded-lg text-[11px] font-mono tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                className={`flex items-center px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   active
                     ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
                     : 'bg-surface/70 text-foreground/70 hover:text-foreground border border-border-gold/40 hover:border-gold-300/50'
@@ -243,7 +243,7 @@ export function ProjectDetailModal({ project, isOpen, onClose }: ProjectDetailMo
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border-gold/50 bg-surface/90 hover:bg-surface-raised hover:border-gold-300/60 text-xs font-mono text-foreground transition-all duration-200"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border-gold/50 bg-surface/90 hover:bg-surface-raised hover:border-gold-300/60 text-[13px] font-mono text-foreground transition-all duration-200"
             >
               <svg
                 className="w-4 h-4"
@@ -266,7 +266,7 @@ export function ProjectDetailModal({ project, isOpen, onClose }: ProjectDetailMo
               href={project.demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border-gold/50 bg-surface/90 hover:bg-surface-raised hover:border-gold-300/60 text-xs font-mono text-foreground transition-all duration-200"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border-gold/50 bg-surface/90 hover:bg-surface-raised hover:border-gold-300/60 text-[13px] font-mono text-foreground transition-all duration-200"
             >
               <span>{t('demoLabel')}</span>
               <ExternalLink className="w-3.5 h-3.5" />

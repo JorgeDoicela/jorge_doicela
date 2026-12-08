@@ -127,13 +127,13 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
           <h2 className="text-xl md:text-2xl font-light text-foreground">
             {t('title')}
           </h2>
-          <p className="text-xs sm:text-sm text-muted font-light max-w-2xl">
+          <p className="text-[13px] sm:text-sm text-muted font-light max-w-2xl">
             {t('subtitle')}
           </p>
         </div>
 
         {/* Marcador de Puntos */}
-        <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl border border-border-gold/50 bg-surface/50 shrink-0 font-mono text-xs">
+        <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl border border-border-gold/50 bg-surface/50 shrink-0 font-mono text-[13px]">
           <div className="flex items-center gap-2 text-gold-300">
             <Trophy className="w-4 h-4" />
             <span>
@@ -166,11 +166,11 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
             >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-gold-400/90">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-gold-400/90">
                     {difficultyLabel(challenge.difficulty)} • {challenge.points} pts
                   </span>
                   {isSolved ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase text-gold-300 font-semibold">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase text-gold-300 font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>{t('completedBadge')}</span>
                     </span>
@@ -179,11 +179,11 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
                   )}
                 </div>
 
-                <h3 className="text-sm sm:text-base font-mono text-foreground font-semibold">
+                <h3 className="text-[15px] sm:text-base font-mono text-foreground font-semibold">
                   {challenge.title}
                 </h3>
 
-                <p className="text-xs text-muted font-light leading-relaxed">
+                <p className="text-[13px] text-muted font-light leading-relaxed">
                   {challenge.briefing}
                 </p>
 
@@ -197,14 +197,14 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
                         [challenge.slug]: !prev[challenge.slug],
                       }))
                     }
-                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400/90 hover:text-gold-200 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-gold-400/90 hover:text-gold-200 transition-colors cursor-pointer"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>{isHintOpen ? t('hideHint') : t('showHint')}</span>
                   </button>
 
                   {isHintOpen && (
-                    <p className="mt-2 p-3 rounded-lg bg-background/60 border border-border/50 text-[11px] font-mono text-foreground/80 leading-relaxed">
+                    <p className="mt-2 p-3 rounded-lg bg-background/60 border border-border/50 text-xs font-mono text-foreground/85 leading-relaxed">
                       {challenge.hint}
                     </p>
                   )}
@@ -230,7 +230,7 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
                     disabled={isSolved || isBusy}
                     spellCheck={false}
                     autoComplete="off"
-                    className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background/80 border border-border-gold/60 text-xs font-mono text-foreground placeholder-muted/50 focus:outline-none focus:border-gold-300 disabled:opacity-50"
+                    className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background/80 border border-border-gold/60 text-[13px] font-mono text-foreground placeholder-muted/50 focus:outline-none focus:border-gold-300 disabled:opacity-50"
                   />
                   <button
                     type="submit"
@@ -248,7 +248,7 @@ export function LabsBoard({ challenges }: LabsBoardProps) {
 
                 {status && (
                   <div
-                    className={`flex items-center gap-1.5 text-[11px] font-mono ${
+                    className={`flex items-center gap-1.5 text-xs font-mono ${
                       status.type === 'success' ? 'text-gold-300' : 'text-red-400'
                     }`}
                   >

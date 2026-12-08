@@ -37,7 +37,7 @@ export function EngineeringSection({
         {viewAllHref && (
           <PortfolioLink
             href={viewAllHref}
-            className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
+            className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -57,11 +57,11 @@ export function EngineeringSection({
             >
               <div className="flex items-center gap-2">
                 <Icon className="w-4.5 h-4.5 text-gold-400 shrink-0" />
-                <h3 className="text-xs font-mono font-semibold text-foreground">
+                <h3 className="text-[13.5px] md:text-[14.5px] font-mono font-semibold text-foreground">
                   {pillar.title}
                 </h3>
               </div>
-              <p className="text-muted text-xs leading-relaxed font-light">
+              <p className="text-muted text-[13px] leading-relaxed font-light">
                 {pillar.summary}
               </p>
             </div>

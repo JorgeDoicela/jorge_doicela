@@ -32,7 +32,7 @@ export function ProjectSlideCard({
     >
       {/* Cabecera de la tarjeta: Título limpio sin numeración ni línea horizontal */}
       <div className="flex items-center gap-3 shrink-0 mb-1">
-        <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-gold-300 font-semibold truncate">
+        <h3 className="text-[13px] font-mono uppercase tracking-[0.14em] text-gold-300 font-semibold truncate">
           {slide.kind === 'media'
             ? `${t(slide.titleKey)} ${slide.mediaIndex}/${slide.mediaTotal}`
             : t(slide.titleKey)}
@@ -47,7 +47,7 @@ export function ProjectSlideCard({
               {slide.content}
             </p>
             {slide.summary && slide.summary !== slide.content && (
-              <p className="text-xs sm:text-sm text-muted font-light leading-relaxed border-l-2 border-border-gold/60 pl-4">
+              <p className="text-[13px] sm:text-sm text-muted font-light leading-relaxed border-l-2 border-border-gold/60 pl-4">
                 {slide.summary}
               </p>
             )}
@@ -67,9 +67,9 @@ export function ProjectSlideCard({
             {slide.highlights.map((highlight, i) => (
               <li
                 key={i}
-                className="flex items-start gap-3.5 text-xs sm:text-sm text-foreground/85 font-light leading-relaxed"
+                className="flex items-start gap-3.5 text-[13.5px] sm:text-[14.5px] text-foreground/85 font-light leading-relaxed"
               >
-                <span className="mt-0.5 text-[10px] font-mono text-gold-400 font-semibold shrink-0">
+                <span className="mt-0.5 text-[11px] font-mono text-gold-400 font-semibold shrink-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span>{highlight}</span>
@@ -82,10 +82,10 @@ export function ProjectSlideCard({
           <div className="space-y-6">
             {slide.technologies.length > 0 && (
               <div className="space-y-2.5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-muted block">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-muted block">
                   {t('modalTechStack')}
                 </span>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-mono text-foreground/85">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] sm:text-sm font-mono text-foreground/85">
                   {slide.technologies.map((tech, i) => (
                     <React.Fragment key={i}>
                       {i > 0 && <span className="text-gold-400/50 select-none">•</span>}
@@ -99,14 +99,14 @@ export function ProjectSlideCard({
             {slide.metrics.length > 0 && (
               <div className="p-4 sm:p-5 rounded-xl bg-surface-raised/35 border border-border/60 space-y-3">
                 <div className="flex items-center justify-between border-b border-border-gold/25 pb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold-400 font-semibold">
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-gold-400 font-semibold">
                     {t('modalTelemetry')}
                   </span>
-                  <span className="text-[9px] font-mono text-muted uppercase tracking-wider">
+                  <span className="text-[11px] font-mono text-muted uppercase tracking-wider">
                     {t('modalVerifiedMetrics')}
                   </span>
                 </div>
-                <div className="space-y-2.5 font-mono text-xs">
+                <div className="space-y-2.5 font-mono text-[13px]">
                   {slide.metrics.map((metric, i) => (
                     <div key={i} className="flex items-baseline justify-between gap-3">
                       <span className="text-foreground/75 shrink-0">{metric.label}</span>
@@ -142,7 +142,7 @@ export function ProjectSlideCard({
               )}
             </div>
             {slide.media.caption && (
-              <p className="text-xs font-mono text-muted text-center">
+              <p className="text-[13px] font-mono text-muted text-center">
                 {slide.media.caption}
               </p>
             )}

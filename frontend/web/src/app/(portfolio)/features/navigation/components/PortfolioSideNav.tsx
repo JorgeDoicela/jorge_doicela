@@ -40,7 +40,7 @@ export function PortfolioSideNav() {
         >
           <NavIcon
             name={item.icon}
-            className={`w-[15px] h-[15px] shrink-0 transition-colors duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
               isActive
                 ? 'text-gold-300'
                 : 'text-muted/55 group-hover:text-gold-400'
@@ -48,7 +48,7 @@ export function PortfolioSideNav() {
           />
 
           <span
-            className={`font-mono text-[11.5px] tracking-[0.08em] truncate transition-all duration-200 ${
+            className={`font-mono text-[13px] tracking-[0.06em] truncate transition-all duration-200 ${
               isActive
                 ? 'text-foreground font-medium translate-x-0.5'
                 : 'text-muted group-hover:text-foreground group-hover:translate-x-0.5'
@@ -62,19 +62,19 @@ export function PortfolioSideNav() {
   };
 
   // Renderizado compartido del árbol de navegación para escritorio y drawer móvil
-  const renderNavLinks = (buttonHeight = 'h-[38px]') => (
+  const renderNavLinks = (buttonHeight = 'h-[40px]') => (
     <nav
       aria-label={t('sectionsAria')}
       className="flex-1 overflow-y-auto px-3 pt-6 pb-5 custom-scrollbar"
     >
-      <div className="w-fit max-w-full mx-auto flex flex-col gap-8">
+      <div className="w-fit max-w-full mx-auto flex flex-col gap-7">
         {PORTFOLIO_NAV_GROUPS.map((group) => {
           const groupItems = items.filter((item) => item.group === group);
           if (groupItems.length === 0) return null;
 
           return (
-            <div key={group} className="flex flex-col gap-2.5">
-              <span className="text-center text-[9.5px] font-mono tracking-[0.26em] uppercase text-gold-400/80">
+            <div key={group} className="flex flex-col gap-2">
+              <span className="text-center text-[11px] font-mono tracking-[0.22em] uppercase text-gold-400/85">
                 {t(`groups.${group}`)}
               </span>
 
@@ -104,7 +104,7 @@ export function PortfolioSideNav() {
       {/* Sidebar Lateral Editorial Dark/Light Luxury (Escritorio lg+) */}
       <aside
         aria-label={t('ariaLabel')}
-        className={`fixed left-0 top-0 bottom-0 z-40 hidden lg:flex flex-col bg-background/95 backdrop-blur-md border-r border-border/40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-[184px] ${
+        className={`fixed left-0 top-0 bottom-0 z-40 hidden lg:flex flex-col bg-background/95 backdrop-blur-md border-r border-border/40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-[198px] ${
           isCollapsed ? '-translate-x-full pointer-events-none' : 'translate-x-0 pointer-events-auto'
         }`}
       >
@@ -123,7 +123,7 @@ export function PortfolioSideNav() {
         </div>
 
         {/* Navegación Desktop */}
-        {renderNavLinks('h-[38px]')}
+        {renderNavLinks('h-[40px]')}
 
         {/* Pie del Sidebar: Preferencias */}
         <div className="py-3 px-4 flex items-center justify-center shrink-0 border-t border-border/40">
@@ -141,20 +141,20 @@ export function PortfolioSideNav() {
             aria-hidden="true"
           />
 
-          {/* Panel lateral del Drawer móvil: ancho calibrado a 220px para holgura táctil equilibrada */}
+          {/* Panel lateral del Drawer móvil: ancho calibrado a 232px para holgura táctil equilibrada */}
           <aside
             aria-label={t('ariaLabel')}
-            className="fixed top-0 bottom-0 left-0 z-50 w-[220px] max-w-[75vw] bg-background/98 backdrop-blur-md border-r border-border/40 shadow-2xl flex flex-col select-none animate-in slide-in-from-left duration-300"
+            className="fixed top-0 bottom-0 left-0 z-50 w-[232px] max-w-[78vw] bg-background/98 backdrop-blur-md border-r border-border/40 shadow-2xl flex flex-col select-none animate-in slide-in-from-left duration-300"
           >
             {/* Cabecera del Drawer móvil: Misma tipografía, tamaño y tracking que el modo PC */}
             <div className="py-3.5 px-4 flex items-center justify-center shrink-0 border-b border-border/40">
-              <span className="text-xs font-mono tracking-wider uppercase text-foreground/75 text-center select-none">
+              <span className="text-[13px] font-mono tracking-wider uppercase text-foreground/80 text-center select-none">
                 JORGE DOICELA
               </span>
             </div>
 
             {/* Navegación móvil homologada al ritmo y dimensiones de PC */}
-            {renderNavLinks('h-[38px]')}
+            {renderNavLinks('h-[40px]')}
 
             {/* Pie del Drawer móvil: Preferencias homologado al modo PC */}
             <div className="py-3 px-4 flex items-center justify-center shrink-0 border-t border-border/40">

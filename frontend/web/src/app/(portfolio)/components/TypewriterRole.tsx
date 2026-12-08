@@ -62,7 +62,7 @@ export const TypewriterRole: React.FC<TypewriterRoleProps> = ({
 
   return (
     <div
-      className={`min-h-[1.5rem] font-mono text-xs md:text-sm tracking-wider uppercase ${className}`}
+      className={`min-h-[1.5rem] font-mono text-[13px] md:text-[15px] tracking-wider uppercase ${className}`}
       aria-label={roles[currentRoleIndex]}
     >
       <span className="text-foreground/80 font-medium">

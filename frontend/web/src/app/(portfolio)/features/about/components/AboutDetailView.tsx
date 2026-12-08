@@ -23,10 +23,10 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
       {/* Bloque 1: Biografía Completa + Tarjeta de Perfil & Conexiones */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
         <div className="lg:col-span-2 flex flex-col gap-5">
-          <span className="text-[11px] font-mono text-gold-400 tracking-widest uppercase">
+          <span className="text-xs font-mono text-gold-400 tracking-widest uppercase">
             {profile.headline}
           </span>
-          <div className="space-y-4 text-foreground/80 text-xs sm:text-sm leading-relaxed font-light">
+          <div className="space-y-4 text-foreground/80 text-[13.5px] sm:text-[14.5px] leading-relaxed font-light">
             {profile.bio.map((paragraph, idx) => (
               <p key={`bio-${idx}`}>{paragraph}</p>
             ))}
@@ -39,8 +39,8 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
         </div>
 
         {/* Panel Lateral de Conexiones */}
-        <aside className="flex flex-col gap-4 lg:pl-6 lg:border-l border-border/40">
-          <span className="text-[10px] font-mono text-gold-300 tracking-widest uppercase">
+        <aside className="flex flex-col gap-3.5 lg:pl-6 lg:border-l border-border/40">
+          <span className="text-[11px] font-mono text-gold-300 tracking-widest uppercase">
             {tAbout('connections')}
           </span>
 
@@ -48,7 +48,7 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
             href="https://www.linkedin.com/in/jorgedoicela"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-xs text-foreground/80 hover:text-foreground font-mono"
+            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-[13px] text-foreground/85 hover:text-foreground font-mono"
           >
             <span>LinkedIn</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
@@ -58,7 +58,7 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
             href="https://github.com/JorgeDoicela"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-xs text-foreground/80 hover:text-foreground font-mono"
+            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-[13px] text-foreground/85 hover:text-foreground font-mono"
           >
             <span>GitHub</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
@@ -66,9 +66,9 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
 
           <a
             href={`mailto:${profile.email}`}
-            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-xs text-foreground/80 hover:text-foreground font-mono"
+            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-[13px] text-foreground/85 hover:text-foreground font-mono"
           >
-            <span className="flex items-center gap-2 truncate">
+            <span className="flex items-center gap-2.5 truncate">
               <Mail className="w-4 h-4 text-gold-300 shrink-0" />
               <span className="truncate">{profile.email}</span>
             </span>
@@ -80,9 +80,9 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
             target="_blank"
             rel="noopener noreferrer"
             title={tContact('mapsTitle')}
-            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-xs text-foreground/80 hover:text-foreground font-mono"
+            className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/30 hover:bg-surface-raised transition-all duration-300 text-[13px] text-foreground/85 hover:text-foreground font-mono"
           >
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2.5">
               <MapPin className="w-4 h-4 text-gold-300 shrink-0" />
               <span>{profile.location}</span>
             </span>
@@ -94,9 +94,9 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
             download={cvFilename}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between p-3 rounded-lg border border-border-gold/60 bg-background/30 hover:bg-surface-raised hover:border-gold-300/60 transition-all duration-300 text-xs text-foreground/85 hover:text-foreground font-mono"
+            className="flex items-center justify-between p-3 rounded-lg border border-border-gold/60 bg-background/30 hover:bg-surface-raised hover:border-gold-300/60 transition-all duration-300 text-[13px] text-foreground/90 hover:text-foreground font-mono"
           >
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2.5">
               <FileDown className="w-4 h-4 text-gold-300 shrink-0" />
               <span>{tAbout('cvLabel')}</span>
             </span>
@@ -117,10 +117,10 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
         </div>
 
         <blockquote className="p-6 md:p-8 rounded-xl border border-border-gold/40 bg-surface/40 flex flex-col items-center text-center gap-2.5">
-          <p className="max-w-2xl text-sm md:text-base text-foreground/90 font-light italic leading-relaxed">
+          <p className="max-w-2xl text-[15px] md:text-base text-foreground/90 font-light italic leading-relaxed">
             {profile.philosophyQuote}
           </p>
-          <span className="text-[11px] font-mono text-gold-400 tracking-wider uppercase">
+          <span className="text-xs font-mono text-gold-400 tracking-wider uppercase">
             — {profile.philosophyVerse}
           </span>
         </blockquote>
@@ -131,13 +131,13 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
               key={idx}
               className="p-6 rounded-xl border border-border/60 bg-surface/40 flex flex-col gap-2.5"
             >
-              <span className="text-[10px] font-mono text-gold-400/80">
+              <span className="text-[11px] font-mono text-gold-400/80">
                 0{idx + 1}
               </span>
-              <h3 className="text-sm font-mono text-gold-200 font-medium">
+              <h3 className="text-[15px] font-mono text-gold-200 font-medium">
                 {pillar.title}
               </h3>
-              <p className="text-xs text-muted font-light leading-relaxed">
+              <p className="text-[13px] text-muted font-light leading-relaxed">
                 {pillar.description}
               </p>
             </article>
@@ -162,10 +162,10 @@ export function AboutDetailView({ profile }: AboutDetailViewProps) {
               key={idx}
               className="p-6 rounded-xl border border-border/60 bg-surface/40 flex flex-col gap-2.5"
             >
-              <h3 className="text-sm font-mono text-foreground font-semibold">
+              <h3 className="text-[15px] font-mono text-foreground font-semibold">
                 {area.title}
               </h3>
-              <p className="text-xs text-muted font-light leading-relaxed">
+              <p className="text-[13px] text-muted font-light leading-relaxed">
                 {area.description}
               </p>
             </article>

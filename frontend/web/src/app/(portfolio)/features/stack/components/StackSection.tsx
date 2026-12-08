@@ -38,7 +38,7 @@ export function StackSection({
         {viewAllHref && (
           <PortfolioLink
             href={viewAllHref}
-            className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
+            className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -53,14 +53,14 @@ export function StackSection({
 
           return (
             <div key={col.category} className="flex flex-col gap-3 min-w-0">
-              <h3 className="text-[11px] font-mono text-gold-400 tracking-wider uppercase">
+              <h3 className="text-xs font-mono text-gold-400 tracking-wider uppercase">
                 {t(col.titleKey)}
               </h3>
 
               <ul className="flex flex-wrap items-center gap-x-2 gap-y-1.5 leading-relaxed">
                 {sectionItems.map((item, idx) => (
                   <li key={item.id} className="inline-flex items-center gap-2">
-                    <span className="text-xs font-mono text-foreground/85 hover:text-gold-200 transition-colors">
+                    <span className="text-[13px] font-mono text-foreground/85 hover:text-gold-200 transition-colors">
                       {item.name}
                     </span>
                     {idx < sectionItems.length - 1 && (

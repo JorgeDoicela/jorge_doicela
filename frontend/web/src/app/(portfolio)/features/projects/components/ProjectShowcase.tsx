@@ -54,14 +54,14 @@ export function ProjectShowcase({
                 {viewAllHref && !showFilters && (
                   <PortfolioLink
                     href={viewAllHref}
-                    className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
+                    className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors shrink-0"
                   >
                     <span>{t('viewAll')}</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </PortfolioLink>
                 )}
               </div>
-              <p className="text-xs text-muted font-light max-w-3xl">
+              <p className="text-[13px] md:text-sm text-muted font-light max-w-3xl">
                 {t('subtitle')}
               </p>
             </div>
@@ -73,7 +73,7 @@ export function ProjectShowcase({
                 <button
                   key={cat.id}
                   onClick={() => setActiveFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-[13px] font-mono tracking-wider transition-all duration-200 cursor-pointer ${
                     activeFilter === cat.id
                       ? 'bg-surface border border-gold-300/80 text-foreground font-semibold shadow-sm'
                       : 'text-foreground/70 hover:text-foreground hover:bg-foreground/5 border border-border/40'
@@ -107,7 +107,7 @@ export function ProjectShowcase({
             <div className="flex flex-col gap-4">
               {/* Top Row: Rol */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-gold-400/90 font-medium">
+                <span className="text-xs font-mono text-gold-400/90 font-medium">
                   {project.role}
                 </span>
               </div>
@@ -120,13 +120,13 @@ export function ProjectShowcase({
                 >
                   <span>{project.title}</span>
                 </h3>
-                <p className="text-xs md:text-sm text-muted font-light leading-relaxed">
+                <p className="text-[13.5px] md:text-[14.5px] text-muted font-light leading-relaxed">
                   {project.description}
                 </p>
               </div>
 
               {/* Stack de Tecnologías */}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-xs font-mono text-foreground/75">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-[13px] font-mono text-foreground/80">
                 {project.technologies.map((tech, i) => (
                   <React.Fragment key={i}>
                     {i > 0 && <span className="text-gold-400/50 select-none">•</span>}
@@ -144,7 +144,7 @@ export function ProjectShowcase({
                   e.stopPropagation();
                   handleOpenDetail(project);
                 }}
-                className="flex items-center gap-1.5 text-xs font-mono text-muted hover:text-gold-300 transition-colors cursor-pointer group/btn"
+                className="flex items-center gap-1.5 text-[13px] font-mono text-muted hover:text-gold-300 transition-colors cursor-pointer group/btn"
                 title={t('caseStudyArchitecture')}
               >
                 <BookOpen className="w-3.5 h-3.5 text-gold-400/80 group-hover/btn:text-gold-300 transition-colors" />
@@ -163,7 +163,7 @@ export function ProjectShowcase({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 pb-1 border-b border-border/60 hover:border-gold-300/80 text-xs font-mono text-foreground/80 hover:text-foreground transition-colors duration-200 cursor-pointer"
+                    className="flex items-center gap-1.5 pb-1 border-b border-border/60 hover:border-gold-300/80 text-[13px] font-mono text-foreground/85 hover:text-foreground transition-colors duration-200 cursor-pointer"
                     title={t('viewRepo')}
                     aria-label={`${t('viewRepo')}: ${project.title}`}
                   >
@@ -180,7 +180,7 @@ export function ProjectShowcase({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 pb-1 border-b border-gold-400/60 hover:border-gold-300 text-xs font-mono text-gold-200 transition-colors duration-200 cursor-pointer"
+                    className="flex items-center gap-1.5 pb-1 border-b border-gold-400/60 hover:border-gold-300 text-[13px] font-mono text-gold-200 transition-colors duration-200 cursor-pointer"
                     title={t('viewDemo')}
                     aria-label={`${t('viewDemo')}: ${project.title}`}
                   >
@@ -205,7 +205,7 @@ export function ProjectShowcase({
         <div className="flex justify-end pt-1">
           <PortfolioLink
             href={viewAllHref}
-            className="group inline-flex items-center gap-1.5 text-[11px] font-mono text-gold-400 hover:text-gold-200 transition-colors"
+            className="group inline-flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-200 transition-colors"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

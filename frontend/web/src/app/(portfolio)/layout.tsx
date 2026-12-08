@@ -7,6 +7,7 @@ import { ThemeProvider } from "./theme-provider";
 import PortfolioJsonLd from "./components/PortfolioJsonLd";
 import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import { PortfolioNavigationProvider, PortfolioSideNav } from "./features/navigation";
+import { PortfolioIntroSplash } from "./features/intro";
 
 const geistSans = localFont({
     src: "./fonts/Geist-Variable.woff2",
@@ -89,6 +90,7 @@ export default async function RootLayout({
                 <NextIntlClientProvider messages={messages} locale={locale}>
                     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
                         <PortfolioNavigationProvider>
+                            <PortfolioIntroSplash />
                             {children}
                             <PortfolioSideNav />
                             <ScrollToTopButton />

@@ -391,3 +391,36 @@ nextjs-portal:hover,
     animation: none;
   }
 }
+
+/* ─── INTRO SPLASH DARK LUXURY (GPU-ACCELERATED) ──────────────────── */
+@keyframes portfolio-intro-portrait-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes portfolio-intro-line-trace {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.portfolio-intro-portrait {
+  animation: portfolio-intro-portrait-reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portfolio-intro-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portfolio-intro-line {
+  animation: portfolio-intro-line-trace 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

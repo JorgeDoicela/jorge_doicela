@@ -370,5 +370,12 @@
   },
   "Footer": {
     "copyright": "© {year} Jorge Doicela. Todos los derechos reservados."
+  },
+  "Intro": {
+    "label": "Portafolio",
+    "name": "Jorge Doicela",
+    "ariaLabel": "Pantalla de bienvenida del portafolio de Jorge Doicela",
+    "portraitAlt": "Retrato de Jorge Doicela",
+    "skipHint": "Clic o Esc para continuar"
   }
 }

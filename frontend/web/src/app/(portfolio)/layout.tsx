@@ -7,7 +7,7 @@ import { ThemeProvider } from "./theme-provider";
 import PortfolioJsonLd from "./components/PortfolioJsonLd";
 import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import { PortfolioNavigationProvider, PortfolioSideNav } from "./features/navigation";
-import { PortfolioIntroSplash } from "./features/intro";
+import { PortfolioIntroSplash, getPortfolioIntroPrePaintScript } from "./features/intro";
 
 const geistSans = localFont({
     src: "./fonts/Geist-Variable.woff2",
@@ -83,6 +83,10 @@ export default async function RootLayout({
             suppressHydrationWarning
         >
             <head>
+                <script
+                    id="portfolio-intro-prepaint"
+                    dangerouslySetInnerHTML={{ __html: getPortfolioIntroPrePaintScript() }}
+                />
                 <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Knowledge Base (llms.txt)" />
                 <PortfolioJsonLd />
             </head>

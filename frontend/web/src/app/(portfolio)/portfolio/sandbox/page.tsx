@@ -2,6 +2,8 @@
 
 import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { PortfolioLoadingScreen } from '../../shared';
 import { SandboxTerminal } from '../../features/terminal';
 
 function SandboxStandaloneContent() {
@@ -16,9 +18,24 @@ function SandboxStandaloneContent() {
   );
 }
 
+function SandboxSuspenseFallback() {
+  const t = useTranslations('Loading');
+
+  return (
+    <PortfolioLoadingScreen
+      variant="route"
+      progressMode="indeterminate"
+      label={t('label')}
+      title={t('sandboxTitle')}
+      subtitle={t('sandboxSubtitle')}
+      ariaLabel={t('sandboxAriaLabel')}
+    />
+  );
+}
+
 export default function SandboxStandalonePage() {
   return (
-    <Suspense fallback={<div className="h-screen w-screen bg-background" />}>
+    <Suspense fallback={<SandboxSuspenseFallback />}>
       <SandboxStandaloneContent />
     </Suspense>
   );

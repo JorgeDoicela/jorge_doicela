@@ -377,5 +377,13 @@
     "ariaLabel": "Jorge Doicela portfolio welcome screen",
     "portraitAlt": "Portrait of Jorge Doicela",
     "skipHint": "Click or press Esc to continue"
+  },
+  "Loading": {
+    "label": "Portfolio",
+    "routeTitle": "Loading view",
+    "routeAriaLabel": "Loading portfolio section",
+    "sandboxTitle": "Initializing Linux environment",
+    "sandboxSubtitle": "Preparing isolated secure session...",
+    "sandboxAriaLabel": "Loading interactive Linux terminal"
   }
 }

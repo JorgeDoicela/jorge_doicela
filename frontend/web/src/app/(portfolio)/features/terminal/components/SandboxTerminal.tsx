@@ -21,6 +21,7 @@ import { SandboxSecurityModal } from './SandboxSecurityModal';
 import { TerminalClipboardFooter } from './TerminalClipboardFooter';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { ThemeToggle } from '../../../components/ThemeToggle';
+import { PortfolioLoadingScreen } from '../../../shared';
 import '@xterm/xterm/css/xterm.css';
 
 interface SandboxTerminalProps {
@@ -34,6 +35,7 @@ export const SandboxTerminal: React.FC<SandboxTerminalProps> = ({
 }) => {
   const t = useTranslations('SandboxTerminal');
   const tStandalone = useTranslations('SandboxStandalone');
+  const tLoading = useTranslations('Loading');
   const [copiedFeedback, setCopiedFeedback] = useState<boolean>(false);
   const [pastedFeedback, setPastedFeedback] = useState<boolean>(false);
   const [hasRetriedTunnel, setHasRetriedTunnel] = useState<boolean>(false);
@@ -204,6 +206,18 @@ export const SandboxTerminal: React.FC<SandboxTerminalProps> = ({
             }}
           />
         </div>
+      )}
+
+      {/* Overlay reutilizable Dark Luxury mientras se aprovisiona el contenedor inicial */}
+      {status === 'connecting' && !isSecurityState && !isTunnelOffline && (
+        <PortfolioLoadingScreen
+          variant="inline"
+          progressMode="indeterminate"
+          label={standaloneBadge}
+          title={tLoading('sandboxTitle')}
+          subtitle={tLoading('sandboxSubtitle')}
+          ariaLabel={tLoading('sandboxAriaLabel')}
+        />
       )}
 
       {/* 1. Canvas Xterm.js que NUNCA se desmonta para preservar el renderer y buffer */}

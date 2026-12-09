@@ -3,31 +3,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { isPortfolioSandboxPath } from '../../../shared';
+import {
+  PORTFOLIO_INTRO_ATTR,
+  PORTFOLIO_INTRO_EXIT_MS,
+  PORTFOLIO_INTRO_HOLD_MS,
+} from '../constants';
 
 export type IntroPhase = 'idle' | 'active' | 'exiting' | 'done';
 
-const INTRO_STORAGE_KEY = 'portfolio_intro_seen_v1';
-const INTRO_HOLD_MS = 1350;
-const INTRO_EXIT_MS = 520;
-
 /**
- * Controla el ciclo de vida de la pantalla de bienvenida (splash) del portafolio.
- * Se muestra una única vez por sesión de pestaña, omite rutas /sandbox y
- * se desmonta limpiamente del DOM tras la revelación o al ser descartada.
+ * Controla el ciclo de vida de la pantalla de bienvenida (splash) del portafolio
+ * en coordinación con el script síncrono pre-paint de layout.tsx (0 ms FOUC).
+ *
+ * - En SSR y en el primer render del cliente (`phase === 'idle'`), el componente
+ *   permanece montado y su visibilidad está gobernada 100% por CSS (`data-portfolio-intro`).
+ * - Se ejecuta en cada carga completa del documento (entrada o recarga F5) y no se repite
+ *   al navegar entre secciones SPA del portafolio ni al cambiar tema/idioma.
+ * - Al finalizar la animación, remueve el atributo de <html> y desmonta limpiamente el DOM.
  */
 export function usePortfolioIntro() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<IntroPhase>('idle');
   const holdTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
-
-  const markSeen = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
-    } catch {
-      // Ignorar entornos con sessionStorage restringido
-    }
-  }, []);
+  const isExitingRef = useRef<boolean>(false);
 
   const clearTimers = useCallback(() => {
     if (holdTimerRef.current !== null) {
@@ -40,65 +39,46 @@ export function usePortfolioIntro() {
     }
   }, []);
 
-  const dismiss = useCallback(() => {
+  const beginExit = useCallback(() => {
+    if (isExitingRef.current) return;
+    isExitingRef.current = true;
     clearTimers();
-    markSeen();
-    setPhase((current) => {
-      if (current === 'done' || current === 'exiting') return current;
-      return 'exiting';
-    });
+
+    document.documentElement.setAttribute(PORTFOLIO_INTRO_ATTR, 'exiting');
+    setPhase('exiting');
+
     exitTimerRef.current = window.setTimeout(() => {
+      document.documentElement.removeAttribute(PORTFOLIO_INTRO_ATTR);
       setPhase('done');
-    }, INTRO_EXIT_MS);
-  }, [clearTimers, markSeen]);
+    }, PORTFOLIO_INTRO_EXIT_MS);
+  }, [clearTimers]);
+
+  const dismiss = useCallback(() => {
+    beginExit();
+  }, [beginExit]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    if (isPortfolioSandboxPath(pathname)) {
-      setPhase('done');
-      return;
-    }
-
-    let alreadySeen = false;
-    try {
-      alreadySeen = window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1';
-    } catch {
-      alreadySeen = false;
-    }
-
-    if (alreadySeen) {
-      setPhase('done');
-      return;
-    }
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      markSeen();
+    const attrState = document.documentElement.getAttribute(PORTFOLIO_INTRO_ATTR);
+    if (isPortfolioSandboxPath(pathname) || attrState !== 'active') {
+      document.documentElement.removeAttribute(PORTFOLIO_INTRO_ATTR);
       setPhase('done');
       return;
     }
 
     setPhase('active');
-    markSeen();
-
     holdTimerRef.current = window.setTimeout(() => {
-      setPhase('exiting');
-      exitTimerRef.current = window.setTimeout(() => {
-        setPhase('done');
-      }, INTRO_EXIT_MS);
-    }, INTRO_HOLD_MS);
+      beginExit();
+    }, PORTFOLIO_INTRO_HOLD_MS);
 
     return () => {
       clearTimers();
     };
-  }, [pathname, markSeen, clearTimers]);
+  }, [pathname, beginExit, clearTimers]);
 
   useEffect(() => {
     if (phase !== 'active') return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -109,14 +89,13 @@ export function usePortfolioIntro() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [phase, dismiss]);
 
   return {
     phase,
-    isVisible: phase === 'active' || phase === 'exiting',
+    shouldRender: phase !== 'done',
     isExiting: phase === 'exiting',
     dismiss,
   };

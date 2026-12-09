@@ -33,6 +33,7 @@ frontend/web/src/app/(portfolio)/
 ├── layout.tsx                 # Layout raíz con localFont(), ThemeProvider local y PortfolioJsonLd
 ├── theme-provider.tsx         # Proveedor de tema claro/oscuro
 ├── portfolio/
+│   ├── loading.tsx            # Boundary Suspense App Router para rutas del portafolio (PortfolioLoadingScreen)
 │   ├── page.tsx               # Contenedor principal de vistas (Resumen ejecutivo + terminal + contacto)
 │   ├── about/
 │   │   └── page.tsx           # Página dedicada (/about) con perfil extendido, filosofía y líneas de enfoque
@@ -49,6 +50,7 @@ frontend/web/src/app/(portfolio)/
 │   ├── contact/
 │   │   └── page.tsx           # Página dedicada (/contact) con formulario de contacto y áreas de compromiso
 │   └── sandbox/
+│       ├── loading.tsx        # Boundary Suspense App Router para la vista dedicada /sandbox
 │       └── page.tsx           # Vista dedicada a pantalla completa para SandboxTerminal
 │
 ├── components/                # COMPONENTES COMPARTIDOS DEL SUBDOMINIO
@@ -65,11 +67,12 @@ frontend/web/src/app/(portfolio)/
 │   └── usePortfolioHeaderScroll.ts # Control de visibilidad por scroll con histeresis y rAF
 │
 ├── features/                  # FEATURE-SLICED DESIGN (FSD)
-│   ├── intro/                 # FEATURE: PANTALLA DE BIENVENIDA EDITORIAL (SPLASH)
+│   ├── intro/                 # FEATURE: PANTALLA DE BIENVENIDA EDITORIAL (SPLASH PRE-PAINT 0 MS)
+│   │   ├── constants.ts                 # Claves compartidas y generador de script síncrono pre-paint (<head>)
 │   │   ├── components/
-│   │   │   └── PortfolioIntroSplash.tsx # Cortina Dark Luxury con retrato claroscuro (1x por sesión)
+│   │   │   └── PortfolioIntroSplash.tsx # Orquestador de bienvenida sobre PortfolioLoadingScreen (variant="splash")
 │   │   ├── hooks/
-│   │   │   └── usePortfolioIntro.ts     # Ciclo de vida sessionStorage, Escape y prefers-reduced-motion
+│   │   │   └── usePortfolioIntro.ts     # Sincronización con data-portfolio-intro (carga completa), teclado y salida GPU
 │   │   └── index.ts                     # Barril de exportación pública de la feature
 │   │
 │   ├── navigation/            # FEATURE: NAVEGACIÓN HÍBRIDA (SECCIONES Y RUTAS DEDICADAS)
@@ -179,8 +182,9 @@ frontend/web/src/app/(portfolio)/
 │       │   ├── routes.ts             # Utilidades puras de clasificación y resolución de rutas (subdominio vs /portfolio/*)
 │       │   └── index.ts              # Barril de utilidades y librerías shared
 │       ├── ui/
-│       │   ├── PortfolioLink.tsx     # Enlace interno adaptativo (portfolio.* y /portfolio/*) sin romper ISR
-│       │   └── index.ts              # Barril de componentes UI shared
+│       │   ├── PortfolioLink.tsx          # Enlace interno adaptativo (portfolio.* y /portfolio/*) sin romper ISR
+│       │   ├── PortfolioLoadingScreen.tsx # Primitiva UI reutilizable de carga/bienvenida (variantes splash, route e inline)
+│       │   └── index.ts                   # Barril de componentes UI shared
 │       └── index.ts                  # Exportación pública consolidada de shared
 ```
 
@@ -383,7 +387,7 @@ La vista dedicada `/contact` (`ContactSection.tsx`) implementa una arquitectura 
 ## 7. Internacionalización, SEO Dinámico y Dossier para IA (next-intl, Schema.org & GEO)
 
 * **Arquitectura Bilingüe Simétrica (100% Español / Inglés):**
-  * Diccionarios deterministas y desacoplados en `frontend/web/src/app/(portfolio)/messages/es.json` y `en.json`, cubriendo la totalidad de secciones (Header, About, Projects, Stack, Experience, Cloud, Tools, Philosophy, Terminal, Contact, Footer, Nav, SideNav, SandboxTerminal, SandboxStandalone y SandboxSecurityModal).
+  * Diccionarios deterministas y desacoplados en `frontend/web/src/app/(portfolio)/messages/es.json` y `en.json`, cubriendo la totalidad de secciones (Header, About, Projects, Stack, Experience, Cloud, Tools, Philosophy, Terminal, Labs, Contact, Footer, Nav, SideNav, SandboxTerminal, SandboxStandalone, SandboxWakeRequest, SandboxSecurityModal, Intro y Loading).
   * **Categorías Técnicas Localizadas (`Stack`):** Traducción idiomática rigurosa (`Cliente & Frontend` / `Client & Frontend`, `Servidor & Backend` / `Server & Backend`, `Datos & DevSecOps` / `Data & DevSecOps`, y `Expo (Móvil)` / `Expo (Mobile)`), manteniendo nombres propios tecnológicos invariables (`React`, `Next.js 16`, `NestJS 11`, `AWS Lightsail`, etc.).
   * **Consola y WebSocket Bilingües:** La terminal emulada y el sandbox Linux adaptan dinámicamente sus respuestas, mensajes de estado del sistema, banners de ayuda y avisos de reconexión según el `locale` activo negociado en el handshake del socket (`?lang=es|en`).
   * **Controles Globales de Accesibilidad:** Conmutadores de tema y lenguaje con atributos `title` y `aria-label` completamente localizados sin literales estáticos en el código.

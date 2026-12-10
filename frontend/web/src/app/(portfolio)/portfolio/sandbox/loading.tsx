@@ -14,7 +14,6 @@ export default async function SandboxLoading() {
       progressMode="indeterminate"
       label={t('label')}
       title={t('sandboxTitle')}
-      subtitle={t('sandboxSubtitle')}
       ariaLabel={t('sandboxAriaLabel')}
     />
   );

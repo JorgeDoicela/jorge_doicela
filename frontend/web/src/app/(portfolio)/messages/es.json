@@ -383,7 +383,6 @@
     "routeTitle": "Cargando vista",
     "routeAriaLabel": "Cargando sección del portafolio",
     "sandboxTitle": "Iniciando entorno Linux",
-    "sandboxSubtitle": "Preparando sesión aislada y segura...",
     "sandboxAriaLabel": "Cargando terminal Linux interactiva"
   }
 }

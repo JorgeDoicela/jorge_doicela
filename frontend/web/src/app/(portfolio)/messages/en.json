@@ -383,7 +383,6 @@
     "routeTitle": "Loading view",
     "routeAriaLabel": "Loading portfolio section",
     "sandboxTitle": "Initializing Linux environment",
-    "sandboxSubtitle": "Preparing isolated secure session...",
     "sandboxAriaLabel": "Loading interactive Linux terminal"
   }
 }

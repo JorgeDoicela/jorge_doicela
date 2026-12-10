@@ -7,15 +7,13 @@ export type PortfolioLoadingProgressMode = 'timed' | 'indeterminate';
 export interface PortfolioLoadingScreenProps {
   /** Variante visual y de posicionamiento dentro del portafolio */
   variant?: PortfolioLoadingVariant;
-  /** Sobretítulo monoespaciado (ej. "Portafolio" o badge del módulo) */
+  /** Sobretítulo monoespaciado (línea 1, ej. "Portafolio" o badge del módulo) */
   label: string;
-  /** Título principal de la pantalla de carga o bienvenida */
+  /** Título principal de la pantalla de carga o bienvenida (línea 2) */
   title: string;
-  /** Subtítulo opcional de estado técnico */
-  subtitle?: string;
   /** Etiqueta accesible para lectores de pantalla */
   ariaLabel: string;
-  /** Ruta opcional del retrato editorial (solo usado habitualmente en variant="splash") */
+  /** Ruta opcional del retrato editorial (usado en variant="splash") */
   portraitSrc?: string;
   /** Texto alternativo del retrato */
   portraitAlt?: string;
@@ -36,16 +34,16 @@ export interface PortfolioLoadingScreenProps {
 /**
  * PortfolioLoadingScreen
  * Primitiva UI reutilizable (capa shared/ui) del sistema de diseño Dark/Light Luxury.
- * Soporta tres contextos:
- *  - `splash`: bienvenida fullscreen de entrada inicial (compatible con control pre-paint).
+ * Mantiene una composición tipográfica estricta de 2 líneas (`label` + `title`)
+ * con escala unificada en sus 3 variantes:
+ *  - `splash`: bienvenida fullscreen con retrato editorial y control pre-paint en 0 ms.
  *  - `route`: pantalla completa ligera para transiciones Next.js App Router (`loading.tsx` / Suspense).
- *  - `inline`: overlay contenido para carga asíncrona de módulos (Terminal / Sandbox).
+ *  - `inline`: overlay contenido (`absolute inset-0`) para carga asíncrona de módulos (Terminal / Sandbox).
  */
 export function PortfolioLoadingScreen({
   variant = 'route',
   label,
   title,
-  subtitle,
   ariaLabel,
   portraitSrc,
   portraitAlt = '',
@@ -59,6 +57,7 @@ export function PortfolioLoadingScreen({
   const isInteractive = typeof onDismiss === 'function';
   const isSplash = variant === 'splash';
   const isInline = variant === 'inline';
+  const TitleTag = isSplash ? 'h2' : 'p';
 
   const containerPosition = isInline
     ? 'absolute inset-0 z-20'
@@ -107,7 +106,7 @@ export function PortfolioLoadingScreen({
           />
         </div>
       ) : (
-        /* Halo ambiental ultra sutil para no ensuciar el negro profundo Dark Luxury */
+        /* Halo ambiental ultra sutil para preservar el negro profundo Dark Luxury */
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
@@ -136,58 +135,22 @@ export function PortfolioLoadingScreen({
         </>
       )}
 
-      {/* Contenido tipográfico centrado calibrado por contexto (splash / route / inline) */}
+      {/* Contenido tipográfico centrado — 2 líneas puras con escala unificada en las 3 variantes */}
       <div className="relative z-10 h-full w-full flex flex-col items-center justify-center px-6 text-center">
-        <span
-          className={`font-mono uppercase text-gold-300/90 portfolio-intro-fade-up ${
-            isSplash
-              ? 'text-[11px] sm:text-xs md:text-[13px] tracking-[0.34em] mb-2.5'
-              : isInline
-                ? 'text-[10px] sm:text-[11px] tracking-[0.28em] mb-2'
-                : 'text-[10px] sm:text-[11px] tracking-[0.34em] mb-2.5'
-          }`}
-        >
+        <span className="font-mono text-[11px] sm:text-[13px] md:text-sm tracking-[0.32em] uppercase text-gold-300/90 mb-2.5 portfolio-intro-fade-up">
           {label}
         </span>
 
-        {isSplash ? (
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] leading-[1.14] font-extralight tracking-[0.15em] uppercase text-gold-gradient bg-gradient-to-r from-gold-100 via-gold-300 to-gold-200 bg-clip-text text-transparent portfolio-intro-fade-up"
-            style={{ animationDelay: '90ms' }}
-          >
-            {title}
-          </h2>
-        ) : (
-          <p
-            className={`${
-              isInline
-                ? 'text-base sm:text-lg md:text-xl tracking-[0.2em]'
-                : 'text-lg sm:text-xl md:text-2xl tracking-[0.24em]'
-            } leading-snug font-extralight uppercase text-gold-gradient bg-gradient-to-r from-gold-100 via-gold-300 to-gold-200 bg-clip-text text-transparent portfolio-intro-fade-up`}
-            style={{ animationDelay: '70ms' }}
-          >
-            {title}
-          </p>
-        )}
-
-        {subtitle && (
-          <p
-            className="mt-2.5 text-[11px] sm:text-xs font-mono text-muted/85 tracking-wide max-w-md portfolio-intro-fade-up"
-            style={{ animationDelay: '120ms' }}
-          >
-            {subtitle}
-          </p>
-        )}
+        <TitleTag
+          className="text-xl sm:text-2xl md:text-[1.875rem] lg:text-[2.125rem] leading-[1.16] font-extralight tracking-[0.18em] uppercase text-gold-gradient bg-gradient-to-r from-gold-100 via-gold-300 to-gold-200 bg-clip-text text-transparent portfolio-intro-fade-up"
+          style={{ animationDelay: '80ms' }}
+        >
+          {title}
+        </TitleTag>
 
         {/* Línea hairline dorada usando tokens del sistema */}
         <div
-          className={`${
-            isSplash
-              ? 'mt-5 w-40 sm:w-52 md:w-60'
-              : isInline
-                ? 'mt-4 w-32 sm:w-40'
-                : 'mt-4 w-36 sm:w-44'
-          } h-px bg-border-gold/70 overflow-hidden rounded-full relative`}
+          className="mt-4 w-36 sm:w-44 md:w-48 h-px bg-border-gold/70 overflow-hidden rounded-full relative"
           aria-hidden="true"
         >
           {progressMode === 'timed' ? (

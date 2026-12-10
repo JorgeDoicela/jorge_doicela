@@ -215,7 +215,6 @@ export const SandboxTerminal: React.FC<SandboxTerminalProps> = ({
           progressMode="indeterminate"
           label={standaloneBadge}
           title={tLoading('sandboxTitle')}
-          subtitle={tLoading('sandboxSubtitle')}
           ariaLabel={tLoading('sandboxAriaLabel')}
         />
       )}

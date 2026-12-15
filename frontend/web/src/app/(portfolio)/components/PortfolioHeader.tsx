@@ -36,11 +36,10 @@ export function PortfolioHeader() {
             <Menu className="w-5 h-5 text-gold-300" />
           </button>
 
-          {/* Palabra PORTAL: sin flecha en móvil (< lg) junto a las 3 líneas, con flecha clásica en PC (lg+) */}
-          <BackToPortalButton
-            id="portfolio-header-back-to-portal"
-            arrowClassName="hidden lg:inline-block"
-          />
+          {/* En PC (lg+) se muestra al colapsar el sidebar; en móvil (< lg) vive dentro del drawer lateral */}
+          <div className="hidden lg:block">
+            <BackToPortalButton id="portfolio-header-back-to-portal" />
+          </div>
         </div>
 
         <div className={`flex items-center gap-2 sm:gap-3 ${isVisible ? 'pointer-events-auto' : 'pointer-events-none'}`}>

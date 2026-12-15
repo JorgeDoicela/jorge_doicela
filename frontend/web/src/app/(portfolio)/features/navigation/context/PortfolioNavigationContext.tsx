@@ -6,6 +6,7 @@ import { PORTFOLIO_NAV_ITEMS, SIDENAV_STORAGE_KEY } from '../config/navItems';
 import {
   getPortfolioHomeHref,
   isPortfolioHomePath,
+  isPortfolioSandboxPath,
   resolvePortfolioHref,
 } from '../../../shared';
 import type { PortfolioNavItem } from '../types';
@@ -14,6 +15,7 @@ interface PortfolioNavigationContextValue {
   items: readonly PortfolioNavItem[];
   activeId: string;
   isCollapsed: boolean;
+  isHiddenRoute: boolean;
   isHydrated: boolean;
   isMobileOpen: boolean;
   toggleCollapsed: () => void;
@@ -44,6 +46,7 @@ export function PortfolioNavigationProvider({ children }: { children: React.Reac
   const pathname = usePathname();
   const router = useRouter();
   const isHome = isPortfolioHomePath(pathname);
+  const isHiddenRoute = isPortfolioSandboxPath(pathname);
   const routeActiveId = resolveActiveIdFromPath(pathname);
 
   const [scrollSpyId, setScrollSpyId] = useState<string | null>(null);
@@ -69,11 +72,15 @@ export function PortfolioNavigationProvider({ children }: { children: React.Reac
   // Sincronizar data-portfolio-nav en <html> para que CSS anime el desplazamiento
   useEffect(() => {
     if (!isHydrated) return;
+    if (isHiddenRoute) {
+      delete document.documentElement.dataset.portfolioNav;
+      return;
+    }
     document.documentElement.dataset.portfolioNav = isCollapsed ? 'collapsed' : 'expanded';
     return () => {
       delete document.documentElement.dataset.portfolioNav;
     };
-  }, [isCollapsed, isHydrated]);
+  }, [isCollapsed, isHiddenRoute, isHydrated]);
 
   const toggleCollapsed = useCallback(() => {
     setIsCollapsed((prev) => {
@@ -210,6 +217,7 @@ export function PortfolioNavigationProvider({ children }: { children: React.Reac
         items: PORTFOLIO_NAV_ITEMS,
         activeId,
         isCollapsed,
+        isHiddenRoute,
         isHydrated,
         isMobileOpen,
         toggleCollapsed,

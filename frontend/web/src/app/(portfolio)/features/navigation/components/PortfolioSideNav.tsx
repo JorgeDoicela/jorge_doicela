@@ -14,11 +14,16 @@ export function PortfolioSideNav() {
     items,
     activeId,
     isCollapsed,
+    isHiddenRoute,
     isMobileOpen,
     toggleCollapsed,
     closeMobile,
     navigateTo,
   } = usePortfolioNavigation();
+
+  if (isHiddenRoute) {
+    return null;
+  }
 
   const renderNavItem = (item: (typeof items)[number], buttonHeight: string) => {
     const isActive = activeId === item.id;
@@ -146,11 +151,12 @@ export function PortfolioSideNav() {
             aria-label={t('ariaLabel')}
             className="fixed top-0 bottom-0 left-0 z-50 w-[232px] max-w-[78vw] bg-background/98 backdrop-blur-md border-r border-border/40 shadow-2xl flex flex-col select-none animate-in slide-in-from-left duration-300"
           >
-            {/* Cabecera del Drawer móvil: Misma tipografía, tamaño y tracking que el modo PC */}
+            {/* Cabecera del Drawer móvil: Homologada al sidebar de escritorio (← PORTAL / ← INICIO) */}
             <div className="py-3.5 px-4 flex items-center justify-center shrink-0 border-b border-border/40">
-              <span className="text-[13px] font-mono tracking-wider uppercase text-foreground/80 text-center select-none">
-                JORGE DOICELA
-              </span>
+              <BackToPortalButton
+                id="portfolio-mobile-drawer-back-to-portal"
+                onClick={closeMobile}
+              />
             </div>
 
             {/* Navegación móvil homologada al ritmo y dimensiones de PC */}

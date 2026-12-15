@@ -12,6 +12,7 @@ export interface BackToPortalButtonProps {
   id?: string;
   showArrow?: boolean;
   arrowClassName?: string;
+  onClick?: () => void;
 }
 
 export function BackToPortalButton({
@@ -19,6 +20,7 @@ export function BackToPortalButton({
   id = 'portfolio-back-to-portal',
   showArrow = true,
   arrowClassName = '',
+  onClick,
 }: BackToPortalButtonProps = {}) {
   const pathname = usePathname();
   const t = useTranslations('Nav');
@@ -49,6 +51,7 @@ export function BackToPortalButton({
     return (
       <Link
         href={getPortfolioHomeHref(pathname)}
+        onClick={onClick}
         className={sharedClasses}
         title={t('landing')}
         aria-label={t('landing')}
@@ -64,6 +67,7 @@ export function BackToPortalButton({
   return (
     <a
       href={portalUrl}
+      onClick={onClick}
       className={sharedClasses}
       title={t('portal')}
       aria-label={t('portal')}

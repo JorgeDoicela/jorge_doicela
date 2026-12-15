@@ -89,16 +89,19 @@ sudo ufw status verbose
 > [!WARNING]
 > **Orden crítico:** Añadir la regla del puerto 22 **antes** de activar UFW. Si se activa sin esa regla, la sesión SSH se corta y se pierde el acceso al servidor.
 
-#### 2.5.2 fail2ban — Protección Anti-Fuerza Bruta SSH
+#### 2.5.2 fail2ban — Protección Anti-Fuerza Bruta SSH (nftables)
 
-Bloquea automáticamente IPs que superen 5 intentos fallidos de SSH en 10 minutos (ban de 1 hora):
+Bloquea automáticamente IPs que superen 5 intentos fallidos de SSH en 10 minutos (ban inicial de 1 hora con incremento progresivo hasta 24 horas para reincidentes). En Debian 13 es obligatorio instalar `nftables` junto a `fail2ban` para evitar fallos silenciosos con `exit 127: nft: not found`:
 
 ```bash
-sudo apt install -y fail2ban
+sudo apt install -y fail2ban nftables
 
 sudo tee /etc/fail2ban/jail.local << 'EOF'
 [DEFAULT]
+banaction = nftables
 bantime  = 3600
+bantime.increment = true
+bantime.maxtime = 86400
 findtime = 600
 maxretry = 5
 
@@ -116,19 +119,24 @@ sudo systemctl start fail2ban
 # sudo fail2ban-client set sshd banip <IP_ATACANTE>
 ```
 
-#### 2.5.3 SSH Hardening — Deshabilitar Root Login
+#### 2.5.3 SSH Hardening — Configuración Drop-in (`/etc/ssh/sshd_config.d/99-hardening.conf`)
 
-El valor por defecto de Debian (`prohibit-password`) está comentado en sshd_config. Debe descomentarse y endurecerse a `no`:
+En lugar de editar únicamente `/etc/ssh/sshd_config`, se aplica un archivo drop-in validado con `sshd -t`:
 
 ```bash
-# La directiva suele estar comentada con #, se descomenta y cambia en un solo comando:
-sudo sed -i 's/^#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
+sudo tee /etc/ssh/sshd_config.d/99-hardening.conf << 'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+X11Forwarding no
+AllowTcpForwarding no
+AllowAgentForwarding no
+MaxAuthTries 3
+LoginGraceTime 30
+DebianBanner no
+EOF
 
-# Verificar — debe mostrar: permitrootlogin no
-sudo sshd -T | grep permitrootlogin
-
-# Recargar sin cortar sesiones activas
-sudo systemctl reload ssh
+# Validar sintaxis y recargar sin cortar sesiones activas
+sudo sshd -t && sudo systemctl reload ssh
 ```
 
 #### 2.5.4 Bind de Node.js a 127.0.0.1 (Defensa en Profundidad)
@@ -169,7 +177,31 @@ ss -tlnp | grep -E "3001|3000"
 pm2 save
 ```
 
-#### 2.5.6 Checklist de Verificación Completa
+#### 2.5.6 Endurecimiento del Sistema Operativo, Permisos, Nginx y Docker (Persistente fuera de CI/CD)
+
+Los siguientes artefactos residen a nivel de sistema en el VPS y **sobreviven a los despliegues de GitHub Actions**:
+
+* **Permisos sellados (reforzados también por CI/CD en cada despliegue):**
+  * `0600`: `backend/.env`, `frontend/web/.env`, `/home/admin/.pm2/dump.pm2*`, `/etc/ssl/private/private.key`.
+  * `0700`: `backend/`, `backend/data/`, `/home/admin/.pm2`, `/home/admin/.pm2/logs`.
+  * `/etc/systemd/system/pm2-admin.service`: endurecido con `UMask=0077`, `LimitCORE=0` y `PATH` limpio.
+* **Kernel, límites, red y logs:**
+  * `/etc/sysctl.d/99-hardening.conf`: `ens5.rp_filter = 1`, `default.send_redirects = 0`, `tcp_rfc1337 = 1`, `kptr_restrict = 1`, `yama.ptrace_scope = 1`, `vm.swappiness = 10`.
+  * `/etc/security/limits.d/99-hardening.conf`: `* hard core 0`.
+  * `/etc/systemd/resolved.conf.d/99-disable-llmnr.conf`: LLMNR/mDNS desactivados (puerto `5355` cerrado).
+  * `/etc/systemd/journald.conf.d/99-size.conf`: límite de `journald` a `100M`.
+  * `/etc/logrotate.d/pm2-admin`: rotación de logs de PM2 gestionada por `logrotate` (0 MB RAM).
+* **Docker sandbox:**
+  * `/etc/docker/daemon.json`: rotación de logs `10m` x `3`.
+  * `docker-sandbox-cleanup.timer`: limpieza cada 15 minutos de contenedores `sandbox_*` huérfanos (> 10 min).
+* **Nginx auxiliar:**
+  * `/etc/nginx/snippets/security-headers.conf`: cabeceras de seguridad (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security`) incluidas en `server` y `location /`.
+  * `/etc/nginx/conf.d/99-hardening.conf`: `client_max_body_size 2m`, timeouts anti-Slowloris (`10s`/`15s`) y `ssl_session_tickets off`.
+  * `/etc/nginx/sites-available/default`: catch-all en puerto `80` devolviendo `444` para bloquear accesos directos por IP o `Host` desconocido.
+* **Actualizaciones desatendidas:**
+  * `/etc/apt/apt.conf.d/51unattended-upgrades-hardening` (reinicio automático a las `09:00 UTC` / `04:00` Ecuador si un parche lo requiere y limpieza de kernels antiguos) y `/etc/needrestart/conf.d/99-auto.conf` (`$nrconf{restart} = 'a';`).
+
+#### 2.5.7 Checklist de Verificación Completa
 
 ```bash
 # Puertos expuestos (solo deben aparecer 22, 80, 443 en 0.0.0.0)
@@ -258,11 +290,7 @@ server {
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_prefer_server_ciphers on;
     server_tokens off;
-
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
+    include snippets/security-headers.conf;
 
     gzip on;
     gzip_comp_level 6;
@@ -388,7 +416,8 @@ server {
 
     # 5. Next.js Frontend Standalone (Puerto [::1]:3001)
     location / {
-        proxy_pass http://[::1]:3001;
+        limit_req zone=web_limit_zone burst=50 nodelay;
+        proxy_pass http://nextjs_upstream;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -396,6 +425,16 @@ server {
         proxy_cache_bypass $http_upgrade;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+
+        # Re-incluir cabeceras de seguridad (en Nginx add_header en location anula las de server)
+        include snippets/security-headers.conf;
+        # Evita duplicar cabeceras de Next.js y fuerza no-store tras despliegues
+        proxy_hide_header Cache-Control;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        add_header Pragma "no-cache" always;
     }
 }
 ```
@@ -459,7 +498,8 @@ graph TD
    * **Carga Instantánea del Sandbox:** Si existe `portfolio-sandbox.tar.gz`, lo importa mediante `docker load`, elimina el archivo `.tar.gz` y purga imágenes huérfanas con `docker image prune -f` de forma desatendida. Zero consumo de compilación en el VPS.
    * **Permisos del Docker Socket:** Asegura que el usuario `admin` pertenezca al grupo `docker` y ajusta permisos a `0660 /var/run/docker.sock`.
    * Si existe `nginx/jorgedoicela.com.conf`, lo copia a `/etc/nginx/sites-available/` y recarga Nginx sin caída (`sudo nginx -t && sudo systemctl reload nginx`).
-   * Reinicia los procesos con `pm2 restart pm2.config.js --update-env`.
+   * Reinicia los procesos con `pm2 restart pm2.config.js --update-env` y guarda estado con `pm2 save`.
+   * **Sellado de Permisos Post-Despliegue:** Reaplica `chmod 700` sobre `backend`, `backend/data`, `~/.pm2` y `~/.pm2/logs`, y `chmod 600` sobre `backend/.env`, `frontend/web/.env` y `~/.pm2/dump.pm2*` para garantizar que ningún despliegue reabra permisos de secretos o SQLite.
    * **Healthcheck Activo Automatizado:** Verifica activamente que `http://127.0.0.1:3000/api/doiceladev/portal?lang=es` y `http://[::1]:3001` respondan con código `200 OK` en menos de 15 segundos. Si algún servicio no responde o entra en crash loop, el pipeline de GitHub Actions se detiene y marca fallo en rojo.
 
 ### 5.2 Secretos de GitHub Requeridos:

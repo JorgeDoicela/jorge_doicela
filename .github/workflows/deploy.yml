@@ -110,6 +110,7 @@ jobs:
             # 6. Garantizar permisos de lectura y ejecución para el servidor web (Nginx / www-data)
             chmod o+x /home/admin ${{ secrets.TARGET_DIR }} 2>/dev/null || true
             chmod -R o+rX frontend
+            chmod 600 frontend/web/.env 2>/dev/null || true
             
             # 7. Actualizar y validar configuración de Nginx de forma automática
             if [ -f "nginx/jorgedoicela.com.conf" ]; then
@@ -134,7 +135,11 @@ jobs:
             pm2 restart pm2.config.js --update-env || pm2 start pm2.config.js --update-env
             pm2 save
 
-            # 11. Healthcheck activo post-despliegue (falla el pipeline si los servicios no responden HTTP 200)
+            # 11. Sellar permisos de secretos, SQLite y estado de PM2 (principio de mínimo privilegio)
+            chmod 700 backend backend/data ~/.pm2 ~/.pm2/logs 2>/dev/null || true
+            chmod 600 backend/.env frontend/web/.env ~/.pm2/dump.pm2* 2>/dev/null || true
+
+            # 12. Healthcheck activo post-despliegue (falla el pipeline si los servicios no responden HTTP 200)
             echo "==> [CI/CD] Verificando salud de servicios en loopback..."
             BACKEND_OK=0
             for i in $(seq 1 15); do

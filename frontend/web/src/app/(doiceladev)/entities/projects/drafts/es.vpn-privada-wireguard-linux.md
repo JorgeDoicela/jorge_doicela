@@ -113,7 +113,7 @@ Antes de escribir un solo archivo de configuración, planificar el esquema CIDR 
 | Peer 3 (Respaldo / Tablet) | `10.8.0.4/32` | `fd42:42:42::4/128` | Acceso secundario revocable de forma independiente. |
 
 > [!NOTE]
-> **Por qué usar IPv6 ULA (`fd42:...`) o deshabilitar fugas IPv6 en clientes:** Si un cliente navega en una red Wi-Fi con soporte IPv6 nativo pero tu túnel solo enruta `0.0.0.0/0` (IPv4), el sistema operativo enviará el tráfico IPv6 fuera de la VPN directamente por la red local. Incluir `::/0` en el túnel Dual-Stack (o enrutarlo correctamente hacia el VPS) cierra por completo esa fuga silenciosa.
+> **Dual-Stack real frente a bloqueo de fugas IPv6 en VPS solo-IPv4:** Si un cliente navega en una red Wi-Fi con IPv6 nativo pero el túnel solo enruta `0.0.0.0/0` (IPv4), el sistema operativo enviará el tráfico IPv6 directamente por la red local fuera de la VPN. En un VPS con IPv6 público enrutado, configurar Dual-Stack real (`ip6tables` NAT66 y `::/0`) enruta ambos protocolos por el túnel. Si tu VPS solo dispone de IPv4 público, incluir `::/0` en el cliente actúa como *blackhole* IPv6: bloquea cualquier fuga silenciosa, aunque introduce pequeñas pausas iniciales hasta que el navegador conmuta a IPv4 mediante *Happy Eyeballs* (RFC 8305).
 
 ---
 
@@ -171,7 +171,7 @@ sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding net.ipv4.tcp_congestion_
 
 ### Paso 3: Configurar la Interfaz del Servidor (`/etc/wireguard/wg0.conf`)
 
-Reemplaza `eth0` por el nombre de tu interfaz de red pública detectada en el Paso 1, e inserta las claves generadas en `/etc/wireguard/keys/`. Observa el uso de `SaveConfig = false` para evitar que ediciones manuales se sobreescriban al reiniciar el servicio.
+Reemplaza `eth0` por el nombre de tu interfaz de red pública detectada en el Paso 1, e inserta las claves generadas en `/etc/wireguard/keys/`. Observa el uso de `SaveConfig = false` para evitar que ediciones manuales se sobreescriban al reiniciar el servicio. Al gestionar el firewall con UFW en el Paso 4, delegamos el reenvío (`FORWARD`) exclusivamente a `ufw route allow` y mantenemos en `PostUp`/`PostDown` únicamente `MASQUERADE` y `TCPMSS` para IPv4 e IPv6 (en servidores sin UFW, se debe insertar la regla con `-I FORWARD 1` en lugar de `-A` para evitar quedar por debajo de cadenas `DROP`).
 
 ```ini
 # /etc/wireguard/wg0.conf — Permisos obligatorios: chmod 600
@@ -182,9 +182,9 @@ PrivateKey = <CONTENIDO_DE_server.key>
 MTU = 1420
 SaveConfig = false
 
-# Reglas de NAT Masquerade y TCP MSS Clamping al levantar la interfaz
-PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
-PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+# Reglas Dual-Stack de NAT Masquerade y TCP MSS Clamping (FORWARD delegado a UFW)
+PostUp = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu; ip6tables -t nat -A POSTROUTING -s fd42:42:42::/64 -o eth0 -j MASQUERADE; ip6tables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu; ip6tables -t nat -D POSTROUTING -s fd42:42:42::/64 -o eth0 -j MASQUERADE; ip6tables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
 
 # Peer 1: Laptop principal
 [Peer]
@@ -203,18 +203,24 @@ sudo systemctl status wg-quick@wg0 --no-pager
 
 ### Paso 4: Integración Limpia con UFW y Política de Enrutamiento
 
-Si el servidor utiliza UFW como fachada de Netfilter, su política predeterminada de reenvío (`DEFAULT_FORWARD_POLICY`) es DROP. Debes abrir exclusivamente el puerto UDP `51820` hacia el exterior y permitir explícitamente el reenvío únicamente desde la interfaz `wg0`, evitando abrir `DEFAULT_FORWARD_POLICY="ACCEPT"` globalmente.
+Si el servidor utiliza UFW como fachada de Netfilter, su política predeterminada de reenvío (`DEFAULT_FORWARD_POLICY`) es DROP. Antes de añadir reglas Dual-Stack, verifica que `IPV6=yes` esté habilitado en `/etc/default/ufw`. Luego abre exclusivamente el puerto UDP `51820` hacia el exterior y permite de forma explícita el reenvío y el acceso DNS desde `wg0` tanto para IPv4 como para IPv6, evitando abrir `DEFAULT_FORWARD_POLICY="ACCEPT"` globalmente.
 
 ```bash
+# 0. Verificar que el soporte IPv6 esté activo en UFW (debe mostrar IPV6=yes)
+grep '^IPV6=' /etc/default/ufw
+
 # 1. Permitir exclusivamente el puerto UDP del túnel en la interfaz pública
 sudo ufw allow 51820/udp comment 'WireGuard VPN'
 
-# 2. Permitir el reenvío solo para tráfico originado en el túnel hacia eth0
-sudo ufw route allow in on wg0 out on eth0 from 10.8.0.0/24 to any comment 'WireGuard NAT forward'
+# 2. Permitir el reenvío Dual-Stack solo para tráfico originado en el túnel hacia eth0
+sudo ufw route allow in on wg0 out on eth0 from 10.8.0.0/24 to any comment 'WireGuard NAT IPv4 forward'
+sudo ufw route allow in on wg0 out on eth0 from fd42:42:42::/64 to any comment 'WireGuard NAT66 IPv6 forward'
 
-# 3. Permitir consultas DNS locales exclusivamente desde clientes conectados al túnel
-sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto udp comment 'Unbound DNS para peers VPN'
-sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto tcp comment 'Unbound DNS TCP para peers VPN'
+# 3. Permitir consultas DNS locales Dual-Stack exclusivamente desde clientes del túnel
+sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto udp comment 'Unbound DNS IPv4 UDP'
+sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto tcp comment 'Unbound DNS IPv4 TCP'
+sudo ufw allow in on wg0 to fd42:42:42::1 port 53 proto udp comment 'Unbound DNS IPv6 UDP'
+sudo ufw allow in on wg0 to fd42:42:42::1 port 53 proto tcp comment 'Unbound DNS IPv6 TCP'
 
 # 4. Recargar y auditar reglas activas
 sudo ufw reload
@@ -225,7 +231,9 @@ sudo ufw status verbose
 
 ## Prevención de Fugas DNS con Resolver Privado Local (Unbound)
 
-De nada sirve cifrar el tráfico HTTP si el cliente envía sus consultas DNS al router del café o a un tercero que perfila tu historial de navegación. Instalar **Unbound** directamente en el VPS y enlazarlo exclusivamente a `10.8.0.1` garantiza que ninguna consulta DNS abandone tu infraestructura hacia terceros comerciales y que el puerto `53` jamás quede expuesto a Internet (previniendo ataques de amplificación DNS).
+De nada sirve cifrar el tráfico HTTP si el cliente envía sus consultas DNS al router del café o a un tercero que perfila tu historial de navegación. Instalar Unbound directamente en el VPS y enlazarlo exclusivamente a `10.8.0.1` y `fd42:42:42::1` garantiza que ninguna consulta DNS abandone tu infraestructura hacia terceros comerciales y que el puerto `53` jamás quede expuesto a Internet (previniendo ataques de amplificación DNS).
+
+En un reinicio del servidor, `unbound.service` puede arrancar antes de que `wg-quick@wg0.service` cree la interfaz `wg0`, provocando un fallo de `bind` sobre `10.8.0.1`. Añadir `ip-freebind: yes` en Unbound (complementado opcionalmente con un drop-in de systemd `After=wg-quick@wg0.service` y `Wants=wg-quick@wg0.service`) elimina esa condición de carrera. Asimismo, las directivas `private-address:` mitigan ataques de *DNS Rebinding* impidiendo que dominios externos resuelvan hacia rangos privados RFC 1918 o ULA.
 
 ```bash
 # Instalar Unbound y descargar los root hints oficiales de IANA
@@ -237,19 +245,34 @@ Crea una configuración dedicada en `/etc/unbound/unbound.conf.d/wireguard.conf`
 ```ini
 # /etc/unbound/unbound.conf.d/wireguard.conf
 server:
-    # Escuchar únicamente en loopback y en la interfaz interna del túnel VPN
+    # Permitir bind antes de que wg0 esté levantada al reiniciar el servidor
+    ip-freebind: yes
+
+    # Escuchar únicamente en loopback y en las interfaces internas del túnel VPN
     interface: 127.0.0.1
     interface: 10.8.0.1
+    interface: fd42:42:42::1
     port: 53
     do-ip4: yes
     do-ip6: yes
     do-udp: yes
     do-tcp: yes
 
-    # Control de acceso estricto: rechazar cualquier IP fuera del host y del túnel
+    # Control de acceso estricto Dual-Stack: rechazar cualquier IP externa al host y al túnel
     access-control: 127.0.0.0/8 allow
+    access-control: ::1 allow
     access-control: 10.8.0.0/24 allow
+    access-control: fd42:42:42::/64 allow
     access-control: 0.0.0.0/0 refuse
+    access-control: ::/0 refuse
+
+    # Protección contra DNS Rebinding (bloquear respuestas con IPs privadas RFC 1918 / ULA)
+    private-address: 10.0.0.0/8
+    private-address: 172.16.0.0/12
+    private-address: 192.168.0.0/16
+    private-address: 169.254.0.0/16
+    private-address: fd00::/8
+    private-address: fe80::/10
 
     # Privacidad, minimización de consultas y endurecimiento
     qname-minimisation: yes
@@ -265,13 +288,13 @@ server:
     rrset-cache-size: 16m
 ```
 
-Valida la sintaxis, reinicia Unbound y comprueba que **no escucha** en `0.0.0.0`:
+Valida la sintaxis, reinicia Unbound y comprueba que **no escucha** en `0.0.0.0` ni en `::`:
 
 ```bash
 sudo unbound-checkconf
 sudo systemctl enable --now unbound
 sudo ss -ulnp | grep ':53'
-# Salida esperada: solo 127.0.0.1:53 y 10.8.0.1:53 (nunca 0.0.0.0:53)
+# Salida esperada: solo 127.0.0.1:53, 10.8.0.1:53 y [fd42:42:42::1]:53 (nunca 0.0.0.0:53 ni :::53)
 ```
 
 ---
@@ -287,7 +310,7 @@ El cliente solo necesita un archivo de texto plano de ~15 líneas. La directiva 
 [Interface]
 PrivateKey = <CONTENIDO_DE_laptop.key>
 Address = 10.8.0.2/32, fd42:42:42::2/128
-DNS = 10.8.0.1
+DNS = 10.8.0.1, fd42:42:42::1
 MTU = 1420
 
 [Peer]
@@ -300,7 +323,10 @@ AllowedIPs = 0.0.0.0/0, ::/0
 PersistentKeepalive = 25
 ```
 
-Si prefieres **Split Tunnel** para administrar tus servidores privados sin desviar tráfico de videollamadas o descargas pesadas, sustituye únicamente `AllowedIPs` por la subred interna del túnel (`AllowedIPs = 10.8.0.0/24`).
+Si prefieres **Split Tunnel** para administrar tus servidores privados sin desviar tráfico de videollamadas o descargas pesadas, sustituye únicamente `AllowedIPs` por la subred interna del túnel (`AllowedIPs = 10.8.0.0/24, fd42:42:42::/64`).
+
+> [!WARNING]
+> **Limitación en redes estrictas:** Aunque WireGuard opera de forma óptima en la mayoría de redes Wi-Fi y móviles, ciertos firewalls corporativos y portales cautivos de aeropuertos u hoteles bloquean todo tráfico UDP saliente (incluido `UDP 51820`), permitiendo únicamente navegación web en `TCP 80/443`. En esos entornos aislados, el handshake UDP no podrá completarse sin un túnel de respaldo sobre TCP/TLS.
 
 Para importar el perfil en iOS o Android sin transferir archivos privados por correo ni mensajería:
 
@@ -321,7 +347,7 @@ sudo wg set wg0 peer <CLAVE_PUBLICA_COMPROMETIDA> remove
 
 # 2. Eliminar el bloque [Peer] correspondiente en /etc/wireguard/wg0.conf para persistencia
 # 3. Aplicar cambios de configuración sin reiniciar la interfaz (cero cortes a otros peers)
-sudo wg syncconf wg0 <(sudo wg-quick strip wg0)
+sudo bash -c 'wg syncconf wg0 <(wg-quick strip wg0)'
 ```
 
 > [!TIP]
@@ -356,7 +382,7 @@ dig +short example.com @10.8.0.1
 | Sitios cargan a medias o SSH se congela al listar archivos | Paquetes grandes descartados por MTU excedido en redes móviles CGNAT o PPPoE (*Path MTU Blackhole*). | Reducir `MTU = 1280` o `1360` en el cliente y mantener la regla `--clamp-mss-to-pmtu` en `PostUp` del servidor. |
 | Handshake nunca ocurre (`latest handshake` vacío) | Puerto UDP `51820` cerrado en el firewall del proveedor cloud (AWS Lightsail / Security Group) o clave pública desalineada. | Verificar reglas entrantes UDP `51820` en la consola cloud y capturar llegada con `sudo tcpdump -ni eth0 udp port 51820`. |
 | Sitios web muestran el país real del cliente pese a VPN activa | Fuga DNS hacia el router local o tráfico IPv6 saliendo por fuera de `wg0`. | Confirmar `DNS = 10.8.0.1` y `AllowedIPs = 0.0.0.0/0, ::/0` en el cliente; validar que Unbound responda en `10.8.0.1:53`. |
-| El túnel funciona pero Docker bloquea el reenvío | Docker cambia la política de la cadena `FORWARD` de iptables a DROP al arrancar. | Asegurar reglas explícitas `-I FORWARD -i wg0 -j ACCEPT` en `PostUp` o en la cadena `DOCKER-USER`. |
+| El túnel funciona pero Docker bloquea el reenvío | Docker cambia la política de la cadena `FORWARD` de iptables a DROP al arrancar. | Insertar reglas explícitas en `DOCKER-USER` (`iptables -I DOCKER-USER -i wg0 -j ACCEPT`) o delegar mediante `ufw route allow` si UFW gestiona el firewall. |
 | La conexión móvil muere tras 3 minutos de inactividad | El router CGNAT del operador elimina el mapeo UDP por inactividad. | Mantener `PersistentKeepalive = 25` en el bloque `[Peer]` del cliente móvil. |
 
 ---
@@ -366,7 +392,7 @@ dig +short example.com @10.8.0.1
 - [x] Permisos estrictos `0600` verificados en `/etc/wireguard/wg0.conf` y `/etc/wireguard/keys/*`.
 - [x] Claves privadas de clientes eliminadas del servidor tras su provisión inicial (solo se conserva `PublicKey` y `PresharedKey`).
 - [x] `net.ipv4.ip_forward = 1`, `net.ipv6.conf.all.forwarding = 1` y BBR activos y persistentes en `/etc/sysctl.d/99-wireguard.conf`.
-- [x] Reglas de NAT Masquerade y TCP MSS Clamping (`--clamp-mss-to-pmtu`) verificadas en `PostUp` / `PostDown`.
+- [x] Reglas Dual-Stack de NAT Masquerade (`iptables` + `ip6tables`) y TCP MSS Clamping (`--clamp-mss-to-pmtu`) verificadas en `PostUp` / `PostDown`, con `FORWARD` delegado a `ufw route allow`.
 - [x] Puerto UDP `51820` abierto únicamente en el firewall perimetral y silencio total confirmado ante sondas no autenticadas.
-- [x] Unbound DNS enlazado exclusivamente a `127.0.0.1:53` y `10.8.0.1:53`, inaccesible desde la IP pública del servidor.
+- [x] Unbound DNS con `ip-freebind: yes` y protección `private-address:` enlazado exclusivamente a `127.0.0.1:53`, `10.8.0.1:53` y `[fd42:42:42::1]:53`.
 - [x] Rotación y revocación en caliente probadas mediante `wg syncconf` con **0 ms** de corte para peers activos.

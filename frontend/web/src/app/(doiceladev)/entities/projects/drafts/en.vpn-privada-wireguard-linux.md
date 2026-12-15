@@ -113,7 +113,7 @@ Planning the CIDR layout before creating configuration files prevents future col
 | Peer 3 (Backup / Tablet) | `10.8.0.4/32` | `fd42:42:42::4/128` | Secondary access revocable independently. |
 
 > [!NOTE]
-> **Why Dual-Stack IPv6 ULA (`fd42:...`) prevents silent leaks:** If a client joins a Wi-Fi network with native IPv6 connectivity while your tunnel only routes `0.0.0.0/0` (IPv4), the OS will send IPv6 traffic outside the VPN directly through the local gateway. Including `::/0` in a Dual-Stack tunnel closes that silent bypass completely.
+> **True Dual-Stack vs IPv6 leak blocking on IPv4-only VPS hosts:** If a client joins a Wi-Fi network with native IPv6 connectivity while your tunnel only routes `0.0.0.0/0` (IPv4), the OS will send IPv6 traffic outside the VPN directly through the local gateway. On a VPS with routed public IPv6, configuring true Dual-Stack (`ip6tables` NAT66 and `::/0`) forwards both protocols through the tunnel. If your VPS only has public IPv4, including `::/0` on the client acts as an IPv6 *blackhole*: it blocks silent leaks completely, though browsers may incur brief initial pauses before falling back to IPv4 via *Happy Eyeballs* (RFC 8305).
 
 ---
 
@@ -171,7 +171,7 @@ sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding net.ipv4.tcp_congestion_
 
 ### Step 3: Configure the Server Interface (`/etc/wireguard/wg0.conf`)
 
-Replace `eth0` with the public interface name discovered in Step 1 and paste the keys generated under `/etc/wireguard/keys/`. Setting `SaveConfig = false` ensures manual edits are never overwritten on service stop.
+Replace `eth0` with the public interface name discovered in Step 1 and paste the keys generated under `/etc/wireguard/keys/`. Setting `SaveConfig = false` ensures manual edits are never overwritten on service stop. Because UFW manages firewalling in Step 4, forwarding (`FORWARD`) is delegated exclusively to `ufw route allow`, leaving only `MASQUERADE` and `TCPMSS` for IPv4 and IPv6 inside `PostUp`/`PostDown` (on servers without UFW, insert rules with `-I FORWARD 1` instead of `-A` so they are evaluated above existing `DROP` chains).
 
 ```ini
 # /etc/wireguard/wg0.conf — Required permissions: chmod 600
@@ -182,9 +182,9 @@ PrivateKey = <CONTENTS_OF_server.key>
 MTU = 1420
 SaveConfig = false
 
-# NAT Masquerade and TCP MSS Clamping rules attached to interface lifecycle
-PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
-PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+# Dual-Stack NAT Masquerade and TCP MSS Clamping rules (FORWARD delegated to UFW)
+PostUp = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu; ip6tables -t nat -A POSTROUTING -s fd42:42:42::/64 -o eth0 -j MASQUERADE; ip6tables -t mangle -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE; iptables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu; ip6tables -t nat -D POSTROUTING -s fd42:42:42::/64 -o eth0 -j MASQUERADE; ip6tables -t mangle -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
 
 # Peer 1: Primary laptop
 [Peer]
@@ -203,18 +203,24 @@ sudo systemctl status wg-quick@wg0 --no-pager
 
 ### Step 4: Clean UFW Integration and Scoped Forwarding Policy
 
-When UFW manages Netfilter, its default forwarding policy (`DEFAULT_FORWARD_POLICY`) is DROP. Rather than opening forwarding globally, allow only UDP `51820` externally and scope routed forwarding strictly to traffic arriving on `wg0`.
+When UFW manages Netfilter, its default forwarding policy (`DEFAULT_FORWARD_POLICY`) is DROP. Before adding Dual-Stack rules, verify that `IPV6=yes` is enabled in `/etc/default/ufw`. Then allow only UDP `51820` externally and scope routed forwarding and DNS access strictly to `wg0` for both IPv4 and IPv6, rather than opening `DEFAULT_FORWARD_POLICY="ACCEPT"` globally.
 
 ```bash
+# 0. Verify IPv6 support is enabled in UFW (must output IPV6=yes)
+grep '^IPV6=' /etc/default/ufw
+
 # 1. Open only the WireGuard UDP port on the public interface
 sudo ufw allow 51820/udp comment 'WireGuard VPN'
 
-# 2. Permit forwarding strictly from the VPN subnet out through eth0
-sudo ufw route allow in on wg0 out on eth0 from 10.8.0.0/24 to any comment 'WireGuard NAT forward'
+# 2. Permit Dual-Stack forwarding strictly from the VPN subnets out through eth0
+sudo ufw route allow in on wg0 out on eth0 from 10.8.0.0/24 to any comment 'WireGuard NAT IPv4 forward'
+sudo ufw route allow in on wg0 out on eth0 from fd42:42:42::/64 to any comment 'WireGuard NAT66 IPv6 forward'
 
-# 3. Allow local DNS queries strictly from connected VPN peers
-sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto udp comment 'Unbound DNS for VPN peers'
-sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto tcp comment 'Unbound DNS TCP for VPN peers'
+# 3. Allow Dual-Stack local DNS queries strictly from connected VPN peers
+sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto udp comment 'Unbound DNS IPv4 UDP'
+sudo ufw allow in on wg0 to 10.8.0.1 port 53 proto tcp comment 'Unbound DNS IPv4 TCP'
+sudo ufw allow in on wg0 to fd42:42:42::1 port 53 proto udp comment 'Unbound DNS IPv6 UDP'
+sudo ufw allow in on wg0 to fd42:42:42::1 port 53 proto tcp comment 'Unbound DNS IPv6 TCP'
 
 # 4. Reload and audit active firewall rules
 sudo ufw reload
@@ -225,7 +231,9 @@ sudo ufw status verbose
 
 ## Preventing DNS Leaks With a Local Recursive Resolver (Unbound)
 
-Encrypting HTTP traffic achieves little if the client still sends DNS queries to a café router or an external profiling resolver. Running **Unbound** directly on the VPS bound exclusively to `10.8.0.1` keeps every lookup inside your infrastructure while guaranteeing port `53` is never exposed to the public Internet (preventing DNS amplification abuse).
+Encrypting HTTP traffic achieves little if the client still sends DNS queries to a café router or an external profiling resolver. Running Unbound directly on the VPS bound exclusively to `10.8.0.1` and `fd42:42:42::1` keeps every lookup inside your infrastructure while guaranteeing port `53` is never exposed to the public Internet (preventing DNS amplification abuse).
+
+During a server reboot, `unbound.service` can start before `wg-quick@wg0.service` creates the `wg0` interface, causing `bind` to fail on `10.8.0.1`. Enabling `ip-freebind: yes` in Unbound (optionally paired with a systemd drop-in `After=wg-quick@wg0.service` and `Wants=wg-quick@wg0.service`) eliminates that race condition. Adding `private-address:` directives also mitigates *DNS Rebinding* attacks by blocking external domains from resolving to private RFC 1918 or ULA ranges.
 
 ```bash
 # Install Unbound and official IANA root hints
@@ -237,19 +245,34 @@ Create a dedicated configuration file at `/etc/unbound/unbound.conf.d/wireguard.
 ```ini
 # /etc/unbound/unbound.conf.d/wireguard.conf
 server:
-    # Bind strictly to loopback and the internal VPN gateway address
+    # Allow binding before wg0 is up during system reboot
+    ip-freebind: yes
+
+    # Bind strictly to loopback and the internal VPN gateway addresses
     interface: 127.0.0.1
     interface: 10.8.0.1
+    interface: fd42:42:42::1
     port: 53
     do-ip4: yes
     do-ip6: yes
     do-udp: yes
     do-tcp: yes
 
-    # Strict ACL: refuse any source outside localhost and the VPN subnet
+    # Strict Dual-Stack ACL: refuse any source outside localhost and the VPN subnets
     access-control: 127.0.0.0/8 allow
+    access-control: ::1 allow
     access-control: 10.8.0.0/24 allow
+    access-control: fd42:42:42::/64 allow
     access-control: 0.0.0.0/0 refuse
+    access-control: ::/0 refuse
+
+    # DNS Rebinding protection (block responses containing RFC 1918 / ULA private ranges)
+    private-address: 10.0.0.0/8
+    private-address: 172.16.0.0/12
+    private-address: 192.168.0.0/16
+    private-address: 169.254.0.0/16
+    private-address: fd00::/8
+    private-address: fe80::/10
 
     # Privacy, QNAME minimization, and DNSSEC hardening
     qname-minimisation: yes
@@ -265,13 +288,13 @@ server:
     rrset-cache-size: 16m
 ```
 
-Validate syntax, start Unbound, and confirm it is **not** bound to `0.0.0.0`:
+Validate syntax, start Unbound, and confirm it is **not** bound to `0.0.0.0` or `::`:
 
 ```bash
 sudo unbound-checkconf
 sudo systemctl enable --now unbound
 sudo ss -ulnp | grep ':53'
-# Expected output: only 127.0.0.1:53 and 10.8.0.1:53 (never 0.0.0.0:53)
+# Expected output: only 127.0.0.1:53, 10.8.0.1:53, and [fd42:42:42::1]:53 (never 0.0.0.0:53 or :::53)
 ```
 
 ---
@@ -287,7 +310,7 @@ Each client requires only a ~15-line plaintext profile. The client's `AllowedIPs
 [Interface]
 PrivateKey = <CONTENTS_OF_laptop.key>
 Address = 10.8.0.2/32, fd42:42:42::2/128
-DNS = 10.8.0.1
+DNS = 10.8.0.1, fd42:42:42::1
 MTU = 1420
 
 [Peer]
@@ -300,7 +323,10 @@ AllowedIPs = 0.0.0.0/0, ::/0
 PersistentKeepalive = 25
 ```
 
-For **Split Tunnel** administration of private servers without routing video calls or heavy downloads through the VPS, replace `AllowedIPs` with the internal tunnel CIDR (`AllowedIPs = 10.8.0.0/24`).
+For **Split Tunnel** administration of private servers without routing video calls or heavy downloads through the VPS, replace `AllowedIPs` with the internal tunnel CIDRs (`AllowedIPs = 10.8.0.0/24, fd42:42:42::/64`).
+
+> [!WARNING]
+> **Limitation on strict networks:** While WireGuard performs reliably across most Wi-Fi and cellular networks, strict corporate firewalls and captive portals at airports or hotels sometimes block all outbound UDP traffic (including `UDP 51820`), permitting only web traffic over `TCP 80/443`. In those restricted environments, the UDP handshake cannot complete without a fallback tunnel over TCP/TLS.
 
 To provision iOS or Android devices without sending private keys over email or messaging apps:
 
@@ -321,7 +347,7 @@ sudo wg set wg0 peer <COMPROMISED_PUBLIC_KEY> remove
 
 # 2. Remove the matching [Peer] block from /etc/wireguard/wg0.conf for persistence
 # 3. Synchronize config live without restarting the interface
-sudo wg syncconf wg0 <(sudo wg-quick strip wg0)
+sudo bash -c 'wg syncconf wg0 <(wg-quick strip wg0)'
 ```
 
 > [!TIP]
@@ -356,7 +382,7 @@ dig +short example.com @10.8.0.1
 | Pages load partially or SSH hangs on large output | Oversized packets dropped on CGNAT or PPPoE links (*Path MTU Blackhole*). | Lower client MTU to `1280` or `1360` and retain `--clamp-mss-to-pmtu` in server `PostUp`. |
 | Handshake never completes (`latest handshake` empty) | UDP port `51820` blocked in cloud firewall (AWS Lightsail / Security Group) or mismatched public keys. | Verify inbound UDP `51820` in cloud console and trace arrival with `sudo tcpdump -ni eth0 udp port 51820`. |
 | Websites expose client's real country despite VPN | DNS leaking to local router or IPv6 traffic bypassing `wg0`. | Confirm `DNS = 10.8.0.1` and `AllowedIPs = 0.0.0.0/0, ::/0` on the client; verify Unbound answers on `10.8.0.1:53`. |
-| Tunnel connects but Docker breaks forwarding | Docker switches the iptables `FORWARD` chain policy to DROP on startup. | Insert explicit `-I FORWARD -i wg0 -j ACCEPT` rules in `PostUp` or inside the `DOCKER-USER` chain. |
+| Tunnel connects but Docker breaks forwarding | Docker switches the iptables `FORWARD` chain policy to DROP on startup. | Insert explicit rules into `DOCKER-USER` (`iptables -I DOCKER-USER -i wg0 -j ACCEPT`) or delegate via `ufw route allow` when UFW manages the firewall. |
 | Mobile tunnel stalls after 3 minutes idle | Carrier CGNAT expires the idle UDP translation entry. | Keep `PersistentKeepalive = 25` enabled in the mobile client's `[Peer]` block. |
 
 ---
@@ -366,7 +392,7 @@ dig +short example.com @10.8.0.1
 - [x] Strict `0600` permissions verified on `/etc/wireguard/wg0.conf` and `/etc/wireguard/keys/*`.
 - [x] Client private keys deleted from the server after initial provisioning (only `PublicKey` and `PresharedKey` retained).
 - [x] `net.ipv4.ip_forward = 1`, `net.ipv6.conf.all.forwarding = 1`, and BBR active and persistent in `/etc/sysctl.d/99-wireguard.conf`.
-- [x] NAT Masquerade and TCP MSS Clamping (`--clamp-mss-to-pmtu`) verified in `PostUp` / `PostDown`.
+- [x] Dual-Stack NAT Masquerade (`iptables` + `ip6tables`) and TCP MSS Clamping (`--clamp-mss-to-pmtu`) verified in `PostUp` / `PostDown`, with `FORWARD` delegated to `ufw route allow`.
 - [x] UDP port `51820` opened exclusively at the perimeter firewall with complete silence confirmed against unauthenticated probes.
-- [x] Unbound DNS bound exclusively to `127.0.0.1:53` and `10.8.0.1:53`, unreachable from the server's public IP.
+- [x] Unbound DNS with `ip-freebind: yes` and `private-address:` protection bound exclusively to `127.0.0.1:53`, `10.8.0.1:53`, and `[fd42:42:42::1]:53`.
 - [x] Live peer revocation and reload validated via `wg syncconf` with **0 ms** downtime for active peers.

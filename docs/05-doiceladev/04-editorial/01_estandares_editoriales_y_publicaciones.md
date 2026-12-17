@@ -197,3 +197,25 @@ Para asegurar la transparencia técnica ante auditores, reclutadores e ingeniero
 3. **Semántica HTML y SEO:**
    * La fecha visible se encapsula en `<time dateTime="[ISO 8601]">`.
    * En `generateMetadata`, se exportan tanto `publishedTime` como `modifiedTime` en las etiquetas OpenGraph, garantizando trazabilidad completa para motores de búsqueda sin sobrecargar la interfaz de usuario.
+
+---
+
+## 10. Convención Canónica de Categorías (Nivel 2) y Etiquetas (Nivel 3)
+
+Para preservar la integridad del motor de recomendaciones (similitud Jaccard sobre `content_tags`), el filtrado transversal y el buscador Spotlight (`⌘K`), todos los datasets en `backend/src/doiceladev/corpus/*.json` deben respetar estrictamente:
+
+### 10.1 Categorías por Módulo (Nivel 2 — `snake_case` en inglés)
+Cada publicación usa exactamente uno de los valores validados por la restricción `CHECK` de su entidad TypeORM:
+* **`infrastructure`:** `servers`, `hardening`, `networking`, `containers`, `cloud`, `ci_cd`, `zero_ram`, `monitoring`, `security`
+* **`cybersecurity`:** `advisory`, `hardening_guide`, `writeup`, `cve_analysis`, `pentest`
+* **`tutorials`:** `web`, `backend`, `devops`, `mobile`, `ai`, `databases`, `security`, `architecture`
+* **`ai`:** `llm`, `agent`, `framework`, `mcp_server`, `tool`, `dataset`, `platform`
+* **`projects`:** `web`, `backend`, `mobile`, `devops`, `ai`, `open_source`, `tool`
+* **`news`:** `frameworks`, `cloud`, `ai`, `devops`, `security`, `web`, `tools`, `databases`
+* **`blog`:** `lessons`, `postmortems`, `opinion`, `career`, `journal`
+* **`forum`:** `architecture`, `devops`, `ai`, `frontend`, `backend`, `help`, `general`
+
+### 10.2 Etiquetas Transversales (Nivel 3 — `tags`)
+* **Formato obligatorio:** minúsculas, ASCII sin acentos ni diacríticos, en inglés, separadas por comas sin espacios y compuestas en `kebab-case` (ej. `linux,networking,sql,architecture,diagnostics,software-engineering`).
+* **Simetría bilingüe (`es` / `en`):** Ambos registros de una misma publicación deben compartir exactamente la misma cadena `tags` en inglés para evitar fragmentación de etiquetas por idioma en `tags` y `content_tags`.
+* **Normalización en el Seeder:** `seed-doiceladev.ts` aplica `normalizeTagsCsv` (descomposición NFD, eliminación de diacríticos, conversión a minúsculas, `kebab-case` y deduplicación) tanto en la columna CSV de cada tabla como en `tags` y `content_tags`.

@@ -744,16 +744,36 @@ export function seedDoiceladev(
     SELECT @contentType, @contentId, id FROM tags WHERE slug = @tagSlug
   `);
 
+  const normalizeTagSlug = (raw: string): string =>
+    raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+  const normalizeTagsCsv = (tagsCSV: string): string => {
+    const seen = new Set<string>();
+    const slugs: string[] = [];
+    for (const part of tagsCSV.split(',')) {
+      const slug = normalizeTagSlug(part);
+      if (slug && !seen.has(slug)) {
+        seen.add(slug);
+        slugs.push(slug);
+      }
+    }
+    return slugs.join(',');
+  };
+
   const seedTags = (
     contentType: string,
     contentId: number | bigint,
     tagsCSV: string,
   ) => {
     const id = typeof contentId === 'bigint' ? Number(contentId) : contentId;
-    const slugs = tagsCSV
-      .split(',')
-      .map((t) => t.trim().toLowerCase().replace(/\s+/g, '-'))
-      .filter(Boolean);
+    const slugs = normalizeTagsCsv(tagsCSV).split(',').filter(Boolean);
     for (const slug of slugs) {
       insertTagStmt.run({ slug, label: slug });
       insertContentTagStmt.run({ contentType, contentId: id, tagSlug: slug });
@@ -798,6 +818,7 @@ export function seedDoiceladev(
       const result = insertNews.run({
         ...item,
         category: item.category || 'frameworks',
+        tags: normalizeTagsCsv(item.tags || ''),
         coverImage: item.coverImage ?? null,
         sourceUrl: item.sourceUrl ?? null,
         isBreaking: item.isBreaking ? 1 : 0,
@@ -853,6 +874,7 @@ export function seedDoiceladev(
       const result = insertBlog.run({
         ...item,
         category: item.category || 'opinion',
+        tags: normalizeTagsCsv(item.tags || ''),
         coverImage: item.coverImage ?? null,
         featured: item.featured ? 1 : 0,
         orderPriority: item.orderPriority || 0,
@@ -935,7 +957,9 @@ export function seedDoiceladev(
     for (const topic of forumData.topics) {
       const crDate = topic.createdAt || '2026-09-01T00:00:00.000Z';
       const upDate = topic.updatedAt || crDate;
-      const rawTags = topic.tags || `${topic.category || 'general'},forum`;
+      const rawTags = normalizeTagsCsv(
+        topic.tags || `${topic.category || 'general'},forum`,
+      );
       insertTopic.run({
         ...topic,
         excerpt: topic.excerpt ?? null,
@@ -1009,6 +1033,7 @@ export function seedDoiceladev(
       const result = insertAi.run({
         ...item,
         category: item.category || 'tool',
+        tags: normalizeTagsCsv(item.tags || ''),
         coverImage: item.coverImage ?? null,
         featured: item.featured ? 1 : 0,
         orderPriority: item.orderPriority || 0,
@@ -1069,6 +1094,7 @@ export function seedDoiceladev(
       const result = insertSec.run({
         ...item,
         category: item.category || 'advisory',
+        tags: normalizeTagsCsv(item.tags || ''),
         coverImage: item.coverImage ?? null,
         featured: item.featured ? 1 : 0,
         orderPriority: item.orderPriority || 0,
@@ -1141,6 +1167,7 @@ export function seedDoiceladev(
       insertTutorial.run({
         ...item,
         category: item.category || 'backend',
+        tags: normalizeTagsCsv(item.tags || ''),
         coverImage: item.coverImage ?? null,
         featured: item.featured ? 1 : 0,
         orderPriority: item.orderPriority || 0,
@@ -1196,7 +1223,9 @@ export function seedDoiceladev(
       const result = insertProj.run({
         ...item,
         category: item.category || 'web',
-        tags: item.tags || item.techStack || 'project,open-source',
+        tags: normalizeTagsCsv(
+          item.tags || item.techStack || 'project,open-source',
+        ),
         coverImage: item.coverImage ?? null,
         repoUrl: item.repoUrl ?? null,
         liveUrl: item.liveUrl ?? null,
@@ -1256,7 +1285,7 @@ export function seedDoiceladev(
         coverImage: item.coverImage ?? null,
         specs: item.specs ?? null,
         author: item.author || 'Jorge Doicela',
-        tags: item.tags || 'infrastructure,cloud,sysadmin',
+        tags: normalizeTagsCsv(item.tags || 'infrastructure,cloud,sysadmin'),
         language: item.language || 'es',
         metaAlign: serializeMetaAlign(item.metaAlign),
         views: item.views || 0,

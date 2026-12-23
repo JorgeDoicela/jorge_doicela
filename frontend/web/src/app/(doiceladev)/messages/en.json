@@ -545,8 +545,8 @@
     },
     "CompanionLab": {
         "title": "Hands-On Lab",
-        "description": "Commented configuration files, Docker examples, and read-only verification scripts ready to run on a clean VM.",
-        "openLab": "Open Lab on GitHub",
+        "description": "Reproducible code, configurations, and scripts for this publication, ready to practice.",
+        "openLab": "Open on GitHub",
         "vmGuide": "Prepare clean VM"
     }
 }

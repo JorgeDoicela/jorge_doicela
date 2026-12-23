@@ -545,8 +545,8 @@
     },
     "CompanionLab": {
         "title": "Laboratorio práctico",
-        "description": "Archivos de configuración comentados, ejemplos de Docker y scripts de verificación listos para ejecutar en una VM limpia.",
-        "openLab": "Abrir laboratorio en GitHub",
+        "description": "Código, configuraciones y scripts reproducibles de esta publicación listos para practicar.",
+        "openLab": "Abrir en GitHub",
         "vmGuide": "Preparar VM limpia"
     }
 }

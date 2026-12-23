@@ -4,6 +4,10 @@ export interface CompanionPublicationEntry {
   id: string;
   portal_slug: string;
   shared_guide?: string;
+  summary?: {
+    en: string;
+    es: string;
+  };
   en: string;
   es: string;
 }
@@ -28,6 +32,7 @@ export interface CompanionLabLink {
   labUrl: string;
   repoRootUrl: string;
   vmGuideUrl?: string;
+  summary?: string;
 }
 
 export const COMPANION_REPO_BASE_URL = 'https://github.com/JorgeDoicela/doiceladev';
@@ -45,6 +50,12 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function isLocalizedSummary(value: unknown): value is { en: string; es: string } {
+  if (!value || typeof value !== 'object') return false;
+  const obj = value as Record<string, unknown>;
+  return isNonEmptyString(obj.en) && isNonEmptyString(obj.es);
+}
+
 function isPublicationEntry(value: unknown): value is CompanionPublicationEntry {
   if (!value || typeof value !== 'object') return false;
   const entry = value as Record<string, unknown>;
@@ -53,7 +64,8 @@ function isPublicationEntry(value: unknown): value is CompanionPublicationEntry 
     isNonEmptyString(entry.portal_slug) &&
     isNonEmptyString(entry.en) &&
     isNonEmptyString(entry.es) &&
-    (entry.shared_guide === undefined || isNonEmptyString(entry.shared_guide))
+    (entry.shared_guide === undefined || isNonEmptyString(entry.shared_guide)) &&
+    (entry.summary === undefined || isLocalizedSummary(entry.summary))
   );
 }
 
@@ -137,5 +149,6 @@ export async function resolveCompanionLab(
     vmGuideUrl: vmGuide
       ? `${COMPANION_REPO_BASE_URL}/blob/main/${vmGuide[lang]}`
       : undefined,
+    summary: match.summary?.[lang],
   };
 }

@@ -32,7 +32,7 @@ export function CompanionLabSidebarCard({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-[11px] font-mono text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 transition-colors shrink-0 focus:outline-none focus-visible:underline"
         >
-          <span>{t('openLab')}</span>
+          <span>{lab.ctaLabel || t('openLab')}</span>
           <ArrowRight className="w-3 h-3" aria-hidden="true" />
         </a>
       </div>
@@ -49,7 +49,7 @@ export function CompanionLabSidebarCard({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus:outline-none focus-visible:underline"
           >
-            <span>{t('vmGuide')}</span>
+            <span>{lab.vmGuideLabel || t('vmGuide')}</span>
             <ArrowRight className="w-3 h-3" aria-hidden="true" />
           </a>
         </div>

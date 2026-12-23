@@ -11,12 +11,15 @@ export interface CompanionPublicationEntry {
   shared_guide?: string;
   title?: LocalizedText;
   summary?: LocalizedText;
+  cta_label?: LocalizedText;
+  shared_guide_label?: LocalizedText;
   en: string;
   es: string;
 }
 
 export interface CompanionSharedGuideEntry {
   id: string;
+  title?: LocalizedText;
   en: string;
   es: string;
 }
@@ -35,8 +38,10 @@ export interface CompanionLabLink {
   labUrl: string;
   repoRootUrl: string;
   vmGuideUrl?: string;
+  vmGuideLabel?: string;
   title?: string;
   summary?: string;
+  ctaLabel?: string;
 }
 
 export const COMPANION_REPO_BASE_URL = 'https://github.com/JorgeDoicela/doiceladev';
@@ -70,7 +75,10 @@ function isPublicationEntry(value: unknown): value is CompanionPublicationEntry 
     isNonEmptyString(entry.es) &&
     (entry.shared_guide === undefined || isNonEmptyString(entry.shared_guide)) &&
     (entry.title === undefined || isLocalizedText(entry.title)) &&
-    (entry.summary === undefined || isLocalizedText(entry.summary))
+    (entry.summary === undefined || isLocalizedText(entry.summary)) &&
+    (entry.cta_label === undefined || isLocalizedText(entry.cta_label)) &&
+    (entry.shared_guide_label === undefined ||
+      isLocalizedText(entry.shared_guide_label))
   );
 }
 
@@ -80,7 +88,8 @@ function isSharedGuideEntry(value: unknown): value is CompanionSharedGuideEntry 
   return (
     isNonEmptyString(entry.id) &&
     isNonEmptyString(entry.en) &&
-    isNonEmptyString(entry.es)
+    isNonEmptyString(entry.es) &&
+    (entry.title === undefined || isLocalizedText(entry.title))
   );
 }
 
@@ -154,7 +163,9 @@ export async function resolveCompanionLab(
     vmGuideUrl: vmGuide
       ? `${COMPANION_REPO_BASE_URL}/blob/main/${vmGuide[lang]}`
       : undefined,
+    vmGuideLabel: match.shared_guide_label?.[lang] ?? vmGuide?.title?.[lang],
     title: match.title?.[lang],
     summary: match.summary?.[lang],
+    ctaLabel: match.cta_label?.[lang],
   };
 }

@@ -15,15 +15,16 @@ export function CompanionLabSidebarCard({
   className = '',
 }: CompanionLabSidebarCardProps) {
   const t = useTranslations('CompanionLab');
+  const cardTitle = lab.title || t('title');
 
   return (
     <section
-      aria-label={t('title')}
+      aria-label={cardTitle}
       className={`p-6 rounded-3xl glass-convex-panel border border-black/5 dark:border-white/5 space-y-3.5 shadow-xl select-none ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
         <h5 className="text-xs font-mono font-bold tracking-wider text-slate-800 dark:text-zinc-200">
-          {t('title')}
+          {cardTitle}
         </h5>
         <a
           href={lab.labUrl}

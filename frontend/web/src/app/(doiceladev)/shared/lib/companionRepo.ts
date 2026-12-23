@@ -1,13 +1,16 @@
 export type CompanionLocale = 'en' | 'es';
 
+export interface LocalizedText {
+  en: string;
+  es: string;
+}
+
 export interface CompanionPublicationEntry {
   id: string;
   portal_slug: string;
   shared_guide?: string;
-  summary?: {
-    en: string;
-    es: string;
-  };
+  title?: LocalizedText;
+  summary?: LocalizedText;
   en: string;
   es: string;
 }
@@ -32,6 +35,7 @@ export interface CompanionLabLink {
   labUrl: string;
   repoRootUrl: string;
   vmGuideUrl?: string;
+  title?: string;
   summary?: string;
 }
 
@@ -50,7 +54,7 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function isLocalizedSummary(value: unknown): value is { en: string; es: string } {
+function isLocalizedText(value: unknown): value is LocalizedText {
   if (!value || typeof value !== 'object') return false;
   const obj = value as Record<string, unknown>;
   return isNonEmptyString(obj.en) && isNonEmptyString(obj.es);
@@ -65,7 +69,8 @@ function isPublicationEntry(value: unknown): value is CompanionPublicationEntry 
     isNonEmptyString(entry.en) &&
     isNonEmptyString(entry.es) &&
     (entry.shared_guide === undefined || isNonEmptyString(entry.shared_guide)) &&
-    (entry.summary === undefined || isLocalizedSummary(entry.summary))
+    (entry.title === undefined || isLocalizedText(entry.title)) &&
+    (entry.summary === undefined || isLocalizedText(entry.summary))
   );
 }
 
@@ -149,6 +154,7 @@ export async function resolveCompanionLab(
     vmGuideUrl: vmGuide
       ? `${COMPANION_REPO_BASE_URL}/blob/main/${vmGuide[lang]}`
       : undefined,
+    title: match.title?.[lang],
     summary: match.summary?.[lang],
   };
 }

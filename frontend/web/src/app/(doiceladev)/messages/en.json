@@ -542,5 +542,11 @@
         "detailTitle": "Tag: #{tag}",
         "detailSubtitle": "Publications, guides, and resources linked to #{tag}.",
         "noArticles": "No publications associated with this tag currently."
+    },
+    "CompanionLab": {
+        "title": "Hands-On Lab",
+        "description": "Commented configuration files, Docker examples, and read-only verification scripts ready to run on a clean VM.",
+        "openLab": "Open Lab on GitHub",
+        "vmGuide": "Prepare clean VM"
     }
 }

@@ -150,17 +150,18 @@ El error más costoso al configurar un firewall en un servidor remoto (VPS en AW
 
 ### Salvaguarda de Emergencia con Temporizador (Recomendada para Producción)
 
-Si estás configurando un servidor remoto crítico y deseas una red de seguridad contra desconexiones accidentales, programa una tarea de auto-desactivación temporal en segundo plano antes de encender el firewall:
+Si estás configurando un servidor remoto crítico y deseas una red de seguridad contra desconexiones accidentales, programa un temporizador transitorio con `systemd-run` (corre bajo PID 1, por lo que se ejecuta incluso si se corta la sesión SSH):
 
 ```bash
-# Desactiva UFW automáticamente después de 5 minutos si no cancelas el proceso
-sudo bash -c "sleep 300 && ufw disable" &
+# Desactiva UFW automáticamente después de 5 minutos si no cancelas el temporizador
+sudo systemd-run --unit=ufw-safety-rollback --on-active=5m "$(command -v ufw)" disable
 ```
 
-Si tus pruebas de conexión SSH en una terminal paralela son exitosas, cancelas el temporizador deteniendo el proceso en segundo plano:
+Si tus pruebas de conexión SSH en una terminal paralela son exitosas, cancela el temporizador y verifica que ya no quede programado:
 
 ```bash
-sudo pkill -f "sleep 300"
+sudo systemctl stop ufw-safety-rollback.timer
+systemctl list-timers 'ufw-safety-rollback*'
 ```
 
 ---
@@ -313,7 +314,7 @@ En tus archivos `docker-compose.yml`, nunca expongas puertos en `0.0.0.0`. Enlaz
 # docker-compose.yml
 services:
   database:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     ports:
       # SEGURO: Solo accesible dentro del servidor por procesos locales
       - "127.0.0.1:5432:5432"
@@ -322,51 +323,77 @@ services:
 ```
 
 #### Enfoque 2 (Control Nativo en Netfilter): Cadena `DOCKER-USER`
-Netfilter reserva la cadena DOCKER-USER específicamente para que las reglas del administrador se ejecuten antes de que Docker enrute el paquete. Puedes inyectar una regla de filtrado perimetral directamente en esta cadena sin requerir paquetes de terceros:
+Netfilter reserva la cadena `DOCKER-USER` para que las reglas del administrador se evalúen antes del enrutamiento de Docker. Como esta cadena corre en `filter/FORWARD` después del DNAT de Docker, `--dport` ya corresponde al puerto interno del contenedor (por ejemplo `80`) y no al puerto publicado en el host (`8080`). Para filtrar por el puerto publicado del host utiliza `-m conntrack --ctorigdstport`:
 
 ```bash
-# Bloquear acceso externo a un contenedor en eth0, autorizando solo una subred LAN
-sudo iptables -I DOCKER-USER -i eth0 ! -s 192.168.1.0/24 -p tcp --dport 8080 -j DROP
+# Detectar automáticamente la interfaz principal saliente (ej. ens18, enp0s3, eth0)
+IFACE="$(ip route get 1.1.1.1 | awk '{for (i=1; i<=NF; i++) if ($i=="dev") {print $(i+1); exit}}')"
+
+# Bloquear acceso externo al puerto publicado 8080, autorizando solo la subred LAN
+sudo iptables -I DOCKER-USER -i "${IFACE}" ! -s 192.168.1.0/24 -p tcp -m conntrack --ctorigdstport 8080 -j DROP
 ```
+
+> **Persistencia:** Una regla inyectada manualmente con `iptables` es volátil y se pierde al reiniciar el servidor o el servicio `docker`. Para entornos de producción, intégrala en `/etc/ufw/after.rules` o gestiónala mediante `netfilter-persistent`.
 
 ---
 
 ## 8. Hardening Avanzado: Reglas del Kernel, fail2ban y sysctl
 
-El firewall estático se complementa con reglas de bajo nivel en `/etc/ufw/before.rules`, herramientas de detección reactiva y optimización de memoria de red a nivel de kernel.
+El firewall estático se complementa con reglas de bajo nivel en `/etc/ufw/before.rules` y `/etc/ufw/before6.rules`, herramientas de detección reactiva y optimización de memoria de red a nivel de kernel.
 
-### 8.1 Filtrado de Paquetes Inválidos y Escaneos Stealth en `before.rules`
+### 8.1 Filtrado de Escaneos Stealth en `before.rules` y `before6.rules`
 
-UFW evalúa `/etc/ufw/before.rules` antes que cualquier regla de usuario. Puedes descartar paquetes maliciosos o corruptos antes de que consuman estados de conexión en Conntrack:
+UFW ya descarta paquetes `--ctstate INVALID` por defecto en ambos archivos. Inserta las siguientes reglas anti-scan dentro de la tabla `*filter`, justo después de la regla `INVALID` existente, tanto en IPv4 (`/etc/ufw/before.rules`) como en IPv6 (`/etc/ufw/before6.rules`) para mantener paridad Dual-Stack:
 
 ```text
-# /etc/ufw/before.rules
-# Descartar paquetes con estado INVALID (evita saturación de conntrack)
--A ufw-before-input -m conntrack --ctstate INVALID -j DROP
-
-# Descartar paquetes TCP sin flags (NULL Scan de Nmap)
+# /etc/ufw/before.rules (IPv4 — cadena ufw-before-input)
+# Descartar paquetes TCP sin flags (Nmap NULL Scan: nmap -sN)
 -A ufw-before-input -p tcp --tcp-flags ALL NONE -j DROP
 
-# Descartar paquetes TCP con todas las flags activas (Xmas Scan de Nmap)
+# Descartar paquetes TCP con FIN, PSH y URG activas (Nmap Xmas Scan real: nmap -sX)
+-A ufw-before-input -p tcp --tcp-flags ALL FIN,PSH,URG -j DROP
+
+# Descartar paquetes TCP con todas las flags activas (Xmas extendido / malformado)
 -A ufw-before-input -p tcp --tcp-flags ALL ALL -j DROP
+
+# Descartar combinaciones TCP inválidas (SYN+FIN y SYN+RST)
+-A ufw-before-input -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
+-A ufw-before-input -p tcp --tcp-flags SYN,RST SYN,RST -j DROP
+```
+
+```text
+# /etc/ufw/before6.rules (IPv6 — cadena ufw6-before-input)
+-A ufw6-before-input -p tcp --tcp-flags ALL NONE -j DROP
+-A ufw6-before-input -p tcp --tcp-flags ALL FIN,PSH,URG -j DROP
+-A ufw6-before-input -p tcp --tcp-flags ALL ALL -j DROP
+-A ufw6-before-input -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
+-A ufw6-before-input -p tcp --tcp-flags SYN,RST SYN,RST -j DROP
 ```
 
 ### 8.2 Mitigación Dinámica con fail2ban
 
-La utilidad fail2ban audita los registros de autenticación de `sshd` e interactúa automáticamente con Netfilter para expulsar temporalmente a las direcciones IP atacantes:
+La utilidad fail2ban audita los registros de autenticación de `sshd` directamente desde `systemd-journald` (paquete `python3-systemd`) y aplica bloqueos en su propia tabla nativa `inet f2b-table` de `nftables` (cubriendo IPv4 e IPv6 simultáneamente):
 
 ```ini
 # /etc/fail2ban/jail.local
 [DEFAULT]
-bantime  = 3600
-findtime = 600
+ignoreip = 127.0.0.1/8 ::1
+banaction = nftables
+banaction_allports = nftables[type=allports]
+backend = systemd
+
+bantime = 1h
+bantime.increment = true
+bantime.factor = 2
+bantime.rndtime = 15m
+bantime.maxtime = 1w
+findtime = 10m
 maxretry = 5
 
 [sshd]
-enabled  = true
-port     = 22
-logpath  = %(sshd_log)s
-backend  = systemd
+enabled = true
+port = ssh
+mode = normal
 ```
 
 ```bash
@@ -379,39 +406,54 @@ sudo fail2ban-client status sshd
 
 ### 8.3 Endurecimiento de Parámetros de Red en el Kernel (`sysctl`)
 
-Crea un archivo de configuración dedicado en `/etc/sysctl.d/99-hardening.conf` para blindar la pila de red contra ataques de inundación, manipulación de enrutamiento y *spoofing*:
+Crea un archivo de configuración dedicado en `/etc/sysctl.d/99-hardening.conf` para blindar la pila de red y el kernel contra ataques de inundación, manipulación de enrutamiento y *spoofing*:
 
 ```ini
 # /etc/sysctl.d/99-hardening.conf
-# Protección contra ataques de inundación TCP SYN (SYN Cookies)
+# Protección contra ataques de inundación TCP SYN (SYN Cookies) y TIME-WAIT assassination
 net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_rfc1337 = 1
 
 # Desactivar redirecciones ICMP (vector común de ataques Man-in-the-Middle)
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.secure_redirects = 0
+net.ipv4.conf.default.secure_redirects = 0
 net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 
 # Descartar paquetes con enrutamiento de origen estricto (Source Routing)
 net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
 net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
 
-# Ignorar peticiones de broadcast ICMP (mitigación de ataques Smurf Amplification)
+# Ignorar peticiones de broadcast ICMP (mitigación Smurf) y errores falsos
 net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv4.icmp_ignore_bogus_error_responses = 1
 
 # Filtrado de Ruta Inversa (Reverse Path Filtering / Anti-IP Spoofing)
+# Usar 2 (loose) en este archivo y en /etc/ufw/sysctl.conf si operas VPNs asimétricas (WireGuard/Tailscale)
 net.ipv4.conf.all.rp_filter = 1
 net.ipv4.conf.default.rp_filter = 1
 
-# Capacidad de la tabla de seguimiento de conexiones (Conntrack) calibrada para 1 GB RAM
-net.netfilter.nf_conntrack_max = 65536
+# Capacidad de la tabla Conntrack calibrada para 1 GB RAM (el prefijo '-' evita fallos si el módulo aún no carga)
+-net.netfilter.nf_conntrack_max = 65536
 
-# Espacio de direcciones aleatorio máximo (ASLR contra exploits de memoria)
+# Endurecimiento base de memoria y kernel (ASLR, punteros del kernel, dmesg y core dumps SUID)
 kernel.randomize_va_space = 2
+kernel.kptr_restrict = 2
+kernel.dmesg_restrict = 1
+fs.suid_dumpable = 0
 ```
 
 ```bash
-# Aplicar los nuevos parámetros de inmediato sin reiniciar el servidor
-sudo sysctl -p /etc/sysctl.d/99-hardening.conf
+# Garantizar la carga temprana del módulo nf_conntrack al arranque y aplicar todo sysctl
+echo 'nf_conntrack' | sudo tee /etc/modules-load.d/nf_conntrack.conf >/dev/null
+sudo modprobe nf_conntrack
+sudo sysctl --system
 ```
 
 > [!TIP]
@@ -447,8 +489,8 @@ UFW registra los eventos de tráfico en `/var/log/ufw.log` o a través del diari
 # Configurar el nivel de log en nivel bajo para no saturar servidores con 1 GB de RAM
 sudo ufw logging low
 
-# Consultar en tiempo real los últimos paquetes bloqueados
-sudo journalctl -k -f | grep '[UFW BLOCK]'
+# Consultar en tiempo real los últimos paquetes bloqueados (usar -F para búsqueda literal)
+sudo journalctl -k -f | grep -F '[UFW BLOCK]'
 ```
 
 ### Anatomía de una Entrada de Log de Bloqueo:
@@ -483,7 +525,7 @@ Un servidor configurado con estándares profesionales de ingeniería aplica el m
 - [x] **Acceso Administrativo Seguro:** SSH permitido en puertos específicos, con limitación de tasa y temporizador de emergencia previo.
 - [x] **Aislamiento de Sockets:** Bases de datos y microservicios internos enlazados estrictamente a `127.0.0.1`.
 - [x] **Docker Controlado:** Ningún contenedor expuesto directamente en `0.0.0.0` saltándose las reglas del firewall.
-- [x] **Filtrado Avanzado en Kernel:** Paquetes inválidos y escaneos sigilosos descartados en `/etc/ufw/before.rules`.
+- [x] **Filtrado Avanzado en Kernel:** Paquetes inválidos y escaneos sigilosos descartados en `/etc/ufw/before.rules` y `/etc/ufw/before6.rules`.
 - [x] **Defensa Dinámica:** Servicio fail2ban auditando y expulsando intentos fallidos de autenticación.
 - [x] **Endurecimiento de Kernel:** Parámetros TCP/IP y Conntrack calibrados en `/etc/sysctl.d/99-hardening.conf`.
 - [x] **Auditoría Forense Externa:** Nmap confirmando el estado filtered en todos los puertos no públicos.

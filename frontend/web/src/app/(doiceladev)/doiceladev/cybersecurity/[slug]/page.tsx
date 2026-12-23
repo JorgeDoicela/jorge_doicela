@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function CybersecurityDetailPage({ params }: Params) {
   const { slug } = await params;
   const locale = await getLocale();
-  const [tNav, tMeta, { item: post, glossary, recommendations }] =
+  const [tNav, tMeta, { item: post, glossary, recommendations, companionLab }] =
     await Promise.all([
       getTranslations('Nav'),
       getTranslations('ArticleMeta'),
@@ -66,6 +66,7 @@ export default async function CybersecurityDetailPage({ params }: Params) {
       author={post.author}
       tags={post.tags}
       recommendations={recommendations}
+      companionLab={companionLab}
     >
       <ArticleMetaPanel
         title={tMeta('securityBrief')}

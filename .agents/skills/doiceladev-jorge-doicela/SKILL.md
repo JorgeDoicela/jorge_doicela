@@ -45,7 +45,7 @@ frontend/web/src/app/(doiceladev)/
 │   ├── ui/                           # DoiceladevCard, DoiceladevCardSkeleton, DoiceladevSelect, DoiceladevSearchInput, DoiceladevTextarea, BackToPortalButton, ScrollToTopButton, ArticleCover, ArticleMetaPanel, ModuleFilterToolbar, CategoryFilterBar
 │   ├── markdown/                     # MarkdownRenderer + CodeBlock, MermaidBlock, TableBlock, CalloutBlock
 │   ├── seo/                          # DoiceladevJsonLd (Schema.org JSON-LD bilingüe)
-│   ├── lib/                          # api.ts (API_URL aislado), serverFetch, fetchJson, articlePage.ts, theme-context.tsx, useFuzzyFilter.ts
+│   ├── lib/                          # api.ts (API_URL aislado), serverFetch, fetchJson, articlePage.ts, companionRepo.ts, theme-context.tsx, useFuzzyFilter.ts
 │   └── types/                        # filter.ts, glossary.ts, recommendation.ts, spotlight.ts
 │
 ├── entities/                         # CAPA 5: Modelos de dominio, Hooks API, Tarjetas de Entidad y Borradores Markdown (drafts/)
@@ -72,7 +72,7 @@ frontend/web/src/app/(doiceladev)/
 │   ├── doiceladev-footer/            # DoiceladevFooter
 │   ├── category-nav/                 # CategoryNav (Selector unificado de 8 categorías)
 │   ├── featured-carousel/            # FeaturedCarousel (Autoplay + Neumorphic Controls)
-│   ├── article-layout/               # DoiceladevArticleLayout + Sidebars (Author, ExploreTopics, FeaturedPosts, StayInformed)
+│   ├── article-layout/               # DoiceladevArticleLayout + Sidebars (Author, CompanionLab, ExploreTopics, FeaturedPosts, StayInformed)
 │   └── page-layout/                  # DoiceladevPageLayout
 │
 └── doiceladev/                       # CAPAS 2 & 1: Enrutamiento Físico Next.js App Router
@@ -112,6 +112,7 @@ frontend/web/src/app/(doiceladev)/
   * **Tablas Técnicas de Ingeniería ([`TableBlock.tsx`](/doiceladev/shared/markdown/components/TableBlock.tsx) — Data-Grid Pro B1):** Contenedor convexo con relieve vítreo y sombra de elevación (`glass-convex-panel shadow-lg`), cabecera `thead` con sutil desenfoque (`backdrop-blur-md`) y línea guía `border-blue-500/30`, primera columna de claves/parámetros con ancho fijo `28%`, tipografía mono seminegrita, fondo sutil contrastado y borde divisorio vertical, y filas estáticas sin resaltado reactivo en hover para lectura descansada.
   * **Paneles de Resumen y Callouts ([`CalloutBlock.tsx`](/doiceladev/shared/markdown/components/CalloutBlock.tsx) — Blueprint Glass A1):** Directivas estándar de GitHub (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) con micro-iconos semánticos de Lucide y blockquotes editoriales con riel vertical iluminado (`border-l-4 border-blue-500/80`).
 * **Orquestador Universal:** Todos los lectores de artículos (`[slug]/page.tsx` de Tutoriales, Noticias, Blog, Ciberseguridad, Infraestructura, IA, Proyectos, Foros) delegan su contenido en [`MarkdownRenderer.tsx`](/doiceladev/shared/markdown/MarkdownRenderer.tsx), garantizando coherencia visual idéntica y reutilización universal en todo el sistema.
+* **Vinculación Automática con el Repositorio de Laboratorios (`JorgeDoicela/doiceladev`):** `fetchArticlePageContext` resuelve en paralelo [`companionRepo.ts`](/doiceladev/shared/lib/companionRepo.ts) contra `i18n-manifest.json` de `JorgeDoicela/doiceladev` (`revalidate: 3600`, timeout `3000 ms`). Si `portal_slug` coincide con el `slug` de la publicación, `DoiceladevArticleLayout` renderiza automáticamente [`CompanionLabSidebarCard`](/doiceladev/widgets/article-layout/ui/CompanionLabSidebarCard.tsx) apuntando al idioma activo (`en/...` o `es/...`). **Prohibido hardcodear enlaces manuales al repositorio dentro de `drafts/*.md` o `corpus/*.json`.**
 
 ---
 

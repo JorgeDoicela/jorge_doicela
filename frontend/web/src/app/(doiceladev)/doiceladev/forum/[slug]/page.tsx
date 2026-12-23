@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ForumTopicDetailPage({ params }: Params) {
   const { slug } = await params;
   const locale = await getLocale();
-  const [tNav, tMeta, tCard, { item: topic, glossary, recommendations }] =
+  const [tNav, tMeta, tCard, { item: topic, glossary, recommendations, companionLab }] =
     await Promise.all([
       getTranslations('Nav'),
       getTranslations('ArticleMeta'),
@@ -96,6 +96,7 @@ export default async function ForumTopicDetailPage({ params }: Params) {
       author={topic.author}
       tags={topic.tags || topic.category}
       recommendations={recommendations}
+      companionLab={companionLab}
     >
       <ArticleMetaPanel
         title={tMeta('forumBrief')}

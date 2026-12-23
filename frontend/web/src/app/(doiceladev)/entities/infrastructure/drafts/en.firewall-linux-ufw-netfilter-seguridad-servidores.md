@@ -150,17 +150,18 @@ The most catastrophic operational mistake when provisioning remote servers (clou
 
 ### Emergency Recovery Timer (Recommended for Production Upgrades)
 
-When configuring mission-critical remote servers, schedule an automated background deactivation timer before turning on the firewall:
+When configuring mission-critical remote servers, arm a transient `systemd-run` rollback timer before turning on the firewall (it runs under PID 1, so it still executes even if your SSH session drops):
 
 ```bash
 # Automatically disables UFW after 5 minutes unless manually cancelled
-sudo bash -c "sleep 300 && ufw disable" &
+sudo systemd-run --unit=ufw-safety-rollback --on-active=5m "$(command -v ufw)" disable
 ```
 
-If your subsequent SSH connection test in a separate terminal window succeeds, terminate the background safety timer:
+If your subsequent SSH connection test in a separate terminal window succeeds, cancel the rollback timer and verify it is no longer scheduled:
 
 ```bash
-sudo pkill -f "sleep 300"
+sudo systemctl stop ufw-safety-rollback.timer
+systemctl list-timers 'ufw-safety-rollback*'
 ```
 
 ---
@@ -313,7 +314,7 @@ In your `docker-compose.yml` configurations, never expose ports on `0.0.0.0`. Al
 # docker-compose.yml
 services:
   database:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     ports:
       # SECURE: Accessible strictly within the local host by local processes
       - "127.0.0.1:5432:5432"
@@ -322,51 +323,77 @@ services:
 ```
 
 #### Strategy 2 (Native Kernel Control): `DOCKER-USER` Chain
-Netfilter reserves the DOCKER-USER chain specifically so user-defined filtering rules execute before Docker forwards traffic. You can inject filtering rules directly into this chain without requiring external packages:
+Netfilter reserves the `DOCKER-USER` chain so user-defined rules execute before Docker forwards traffic. Because this chain runs in `filter/FORWARD` after Docker's DNAT, `--dport` already matches the container's internal port (e.g. `80`) rather than the published host port (`8080`). To filter by the published host port, match the pre-DNAT port with `-m conntrack --ctorigdstport`:
 
 ```bash
-# Block external access to a container on eth0, allowing only a trusted LAN subnet
-sudo iptables -I DOCKER-USER -i eth0 ! -s 192.168.1.0/24 -p tcp --dport 8080 -j DROP
+# Automatically detect the primary egress interface (e.g. ens18, enp0s3, eth0)
+IFACE="$(ip route get 1.1.1.1 | awk '{for (i=1; i<=NF; i++) if ($i=="dev") {print $(i+1); exit}}')"
+
+# Block external access to published port 8080, allowing only a trusted LAN subnet
+sudo iptables -I DOCKER-USER -i "${IFACE}" ! -s 192.168.1.0/24 -p tcp -m conntrack --ctorigdstport 8080 -j DROP
 ```
+
+> **Persistence:** A rule inserted directly via `iptables` is ephemeral and lost on reboot or Docker daemon restart. For production persistence, integrate it into `/etc/ufw/after.rules` or manage it with `netfilter-persistent`.
 
 ---
 
 ## 8. Advanced Hardening: Kernel Rules, fail2ban and sysctl
 
-Static firewall rules are reinforced through low-level directives in `/etc/ufw/before.rules`, dynamic intrusion detection, and kernel-level network memory optimization.
+Static firewall rules are reinforced through low-level directives in `/etc/ufw/before.rules` and `/etc/ufw/before6.rules`, dynamic intrusion detection, and kernel-level network memory optimization.
 
-### 8.1 Invalid Packet Filtering & Stealth Scans in `before.rules`
+### 8.1 Stealth Scan Filtering in `before.rules` and `before6.rules`
 
-UFW evaluates `/etc/ufw/before.rules` prior to user-defined rules. You can discard malformed or corrupted packets before they consume connection states in Conntrack:
+UFW already drops `--ctstate INVALID` packets by default in both files. Insert the following anti-scan rules inside the `*filter` table, immediately after the existing `INVALID` rule, for both IPv4 (`/etc/ufw/before.rules`) and IPv6 (`/etc/ufw/before6.rules`) to maintain Dual-Stack parity:
 
 ```text
-# /etc/ufw/before.rules
-# Drop packets in INVALID state (prevents conntrack table exhaustion)
--A ufw-before-input -m conntrack --ctstate INVALID -j DROP
-
-# Drop TCP packets with no flags set (Nmap NULL Scan)
+# /etc/ufw/before.rules (IPv4 — ufw-before-input chain)
+# Drop TCP packets with no flags set (Nmap NULL Scan: nmap -sN)
 -A ufw-before-input -p tcp --tcp-flags ALL NONE -j DROP
 
-# Drop TCP packets with all flags set (Nmap Xmas Scan)
+# Drop TCP packets with FIN, PSH, and URG set (real Nmap Xmas Scan: nmap -sX)
+-A ufw-before-input -p tcp --tcp-flags ALL FIN,PSH,URG -j DROP
+
+# Drop TCP packets with all flags set (extended Xmas / malformed)
 -A ufw-before-input -p tcp --tcp-flags ALL ALL -j DROP
+
+# Drop invalid TCP flag combinations (SYN+FIN and SYN+RST)
+-A ufw-before-input -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
+-A ufw-before-input -p tcp --tcp-flags SYN,RST SYN,RST -j DROP
+```
+
+```text
+# /etc/ufw/before6.rules (IPv6 — ufw6-before-input chain)
+-A ufw6-before-input -p tcp --tcp-flags ALL NONE -j DROP
+-A ufw6-before-input -p tcp --tcp-flags ALL FIN,PSH,URG -j DROP
+-A ufw6-before-input -p tcp --tcp-flags ALL ALL -j DROP
+-A ufw6-before-input -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
+-A ufw6-before-input -p tcp --tcp-flags SYN,RST SYN,RST -j DROP
 ```
 
 ### 8.2 Dynamic Jail Protection with fail2ban
 
-The fail2ban service continuously audits authentication logs from `sshd` and dynamically communicates with Netfilter to temporarily ban repeating attackers:
+The fail2ban service reads `sshd` authentication events directly from `systemd-journald` (`python3-systemd` package) and enforces bans through its own native `inet f2b-table` in `nftables` (covering IPv4 and IPv6 simultaneously):
 
 ```ini
 # /etc/fail2ban/jail.local
 [DEFAULT]
-bantime  = 3600
-findtime = 600
+ignoreip = 127.0.0.1/8 ::1
+banaction = nftables
+banaction_allports = nftables[type=allports]
+backend = systemd
+
+bantime = 1h
+bantime.increment = true
+bantime.factor = 2
+bantime.rndtime = 15m
+bantime.maxtime = 1w
+findtime = 10m
 maxretry = 5
 
 [sshd]
-enabled  = true
-port     = 22
-logpath  = %(sshd_log)s
-backend  = systemd
+enabled = true
+port = ssh
+mode = normal
 ```
 
 ```bash
@@ -379,39 +406,54 @@ sudo fail2ban-client status sshd
 
 ### 8.3 Low-Level Kernel Network Hardening (`sysctl`)
 
-Create a dedicated configuration file in `/etc/sysctl.d/99-hardening.conf` to harden the TCP/IP stack against flood attacks, packet *spoofing*, and routing manipulation:
+Create a dedicated configuration file in `/etc/sysctl.d/99-hardening.conf` to harden the TCP/IP stack and kernel against flood attacks, packet *spoofing*, and routing manipulation:
 
 ```ini
 # /etc/sysctl.d/99-hardening.conf
-# Enable SYN flood attack protection (SYN Cookies)
+# Enable SYN flood attack protection (SYN Cookies) and TIME-WAIT assassination mitigation
 net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_rfc1337 = 1
 
 # Disable ICMP redirect acceptance (mitigates Man-in-the-Middle attacks)
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.secure_redirects = 0
+net.ipv4.conf.default.secure_redirects = 0
 net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 
 # Disable Source Routing packet acceptance
 net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
 net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
 
-# Ignore ICMP broadcast echo requests (mitigates Smurf amplification attacks)
+# Ignore ICMP broadcast echo requests (Smurf mitigation) and bogus error responses
 net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv4.icmp_ignore_bogus_error_responses = 1
 
 # Enable Reverse Path Filtering (anti-IP spoofing)
+# Use 2 (loose) in both this file and /etc/ufw/sysctl.conf if running asymmetric VPNs (WireGuard/Tailscale)
 net.ipv4.conf.all.rp_filter = 1
 net.ipv4.conf.default.rp_filter = 1
 
-# Increase connection tracking table capacity (Conntrack) tuned for 1 GB RAM
-net.netfilter.nf_conntrack_max = 65536
+# Conntrack table limit tuned for 1 GB RAM (leading '-' prevents boot failures if module loads later)
+-net.netfilter.nf_conntrack_max = 65536
 
-# Enable full Address Space Layout Randomization (ASLR against memory exploits)
+# Baseline kernel and memory hardening (ASLR, kernel pointers, dmesg, SUID core dumps)
 kernel.randomize_va_space = 2
+kernel.kptr_restrict = 2
+kernel.dmesg_restrict = 1
+fs.suid_dumpable = 0
 ```
 
 ```bash
-# Apply new kernel parameters immediately without rebooting
-sudo sysctl -p /etc/sysctl.d/99-hardening.conf
+# Ensure nf_conntrack loads early at boot and apply all sysctl profiles
+echo 'nf_conntrack' | sudo tee /etc/modules-load.d/nf_conntrack.conf >/dev/null
+sudo modprobe nf_conntrack
+sudo sysctl --system
 ```
 
 > [!TIP]
@@ -447,8 +489,8 @@ UFW logs blocked traffic events to `/var/log/ufw.log` or through systemd's journ
 # Set log rate to low to preserve I/O on 1 GB RAM VPS servers
 sudo ufw logging low
 
-# Stream real-time blocked connection attempts
-sudo journalctl -k -f | grep '[UFW BLOCK]'
+# Stream real-time blocked connection attempts (use -F for literal match)
+sudo journalctl -k -f | grep -F '[UFW BLOCK]'
 ```
 
 ### Anatomy of a Firewall Block Log Entry:
@@ -483,7 +525,7 @@ A professionally hardened server adheres to the Defense-in-Depth model:
 - [x] **Secure Administrative Ingress:** SSH allowed strictly on designated ports with rate limiting and emergency deactivation timer.
 - [x] **Socket Isolation:** Internal application processes and database instances bound exclusively to `127.0.0.1`.
 - [x] **Docker Controlled:** No container exposed on `0.0.0.0` bypassing perimeter rules.
-- [x] **Advanced Kernel Filtering:** Invalid packets and stealth scans dropped in `/etc/ufw/before.rules`.
+- [x] **Advanced Kernel Filtering:** Invalid packets and stealth scans dropped in `/etc/ufw/before.rules` and `/etc/ufw/before6.rules`.
 - [x] **Dynamic Protection:** Service fail2ban actively auditing and banning authentication brute-force vectors.
 - [x] **Kernel Hardening:** Low-level TCP/IP protection and Conntrack parameters deployed in `/etc/sysctl.d/99-hardening.conf`.
 - [x] **External Audit Validation:** Nmap confirms filtered state on all non-public ports.

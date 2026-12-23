@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { serverGet } from './serverFetch';
 import { stripMarkdown } from './stripMarkdown';
+import { resolveCompanionLab, type CompanionLabLink } from './companionRepo';
 import type { GlossaryTerm } from '../types/glossary';
 import type { RecommendationCard } from '../types/recommendation';
 
@@ -106,11 +107,12 @@ export async function fetchArticlePageContext<T>(
   item: T | null;
   glossary: GlossaryTerm[];
   recommendations: RecommendationCard[];
+  companionLab: CompanionLabLink | null;
 }> {
   const cookieStore = await cookies();
   const readHistory = cookieStore.get('doicela_read_history')?.value || '';
 
-  const [item, glossary, recommendations] = await Promise.all([
+  const [item, glossary, recommendations, companionLab] = await Promise.all([
     serverGet<T>(`/doiceladev/${module}/${slug}?lang=${locale}`),
     serverGet<GlossaryTerm[]>(`/doiceladev/glossary?lang=${locale}`).catch(
       () => [] as GlossaryTerm[],
@@ -120,12 +122,14 @@ export async function fetchArticlePageContext<T>(
         readHistory ? `&exclude=${encodeURIComponent(readHistory)}` : ''
       }`,
     ).catch(() => [] as RecommendationCard[]),
+    resolveCompanionLab(slug, locale).catch(() => null),
   ]);
 
   return {
     item,
     glossary: glossary || [],
     recommendations: recommendations || [],
+    companionLab,
   };
 }
 

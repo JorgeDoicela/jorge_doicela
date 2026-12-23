@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function AiDetailPage({ params }: Params) {
   const { slug } = await params;
   const locale = await getLocale();
-  const [tNav, tMeta, { item: resource, glossary, recommendations }] =
+  const [tNav, tMeta, { item: resource, glossary, recommendations, companionLab }] =
     await Promise.all([
       getTranslations('Nav'),
       getTranslations('ArticleMeta'),
@@ -77,6 +77,7 @@ export default async function AiDetailPage({ params }: Params) {
       author={resource.author}
       tags={resource.tags}
       recommendations={recommendations}
+      companionLab={companionLab}
     >
       <ArticleMetaPanel
         title={tMeta('aiBrief')}

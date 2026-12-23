@@ -9,6 +9,7 @@ import { DoiceladevHeaderNav } from '../../doiceladev-header/ui/DoiceladevHeader
 import { DoiceladevFooter } from '../../doiceladev-footer/ui/DoiceladevFooter';
 import { SmartSidebar } from './SmartSidebar';
 import { AuthorSidebarCard } from './AuthorSidebarCard';
+import { CompanionLabSidebarCard } from './CompanionLabSidebarCard';
 import { StayInformedCard } from './StayInformedCard';
 import { FeaturedPostsSidebarCard } from './FeaturedPostsSidebarCard';
 import { ExploreTopicsSidebarCard } from './ExploreTopicsSidebarCard';
@@ -20,6 +21,7 @@ import { DoiceladevSection } from '../../category-nav/ui/CategoryNav';
 import { ReaderHistoryTracker } from '../../../features/reader-history';
 import { RecommendationCard } from '../../../entities/portal/types';
 import { stripMarkdown } from '../../../shared/lib';
+import type { CompanionLabLink } from '../../../shared/lib/companionRepo';
 
 export interface BreadcrumbItem {
   label: string;
@@ -44,6 +46,7 @@ export interface DoiceladevArticleLayoutProps {
   breadcrumbs?: BreadcrumbItem[];
   tags?: string[] | string;
   recommendations?: RecommendationCard[];
+  companionLab?: CompanionLabLink | null;
   children: React.ReactNode;
 }
 
@@ -65,6 +68,7 @@ export function DoiceladevArticleLayout({
   breadcrumbs,
   tags,
   recommendations = [],
+  companionLab = null,
   children,
 }: DoiceladevArticleLayoutProps) {
   const tNav = useTranslations('Nav');
@@ -256,6 +260,7 @@ export function DoiceladevArticleLayout({
             }`}
           >
             <AuthorSidebarCard />
+            {companionLab && <CompanionLabSidebarCard lab={companionLab} />}
             <FeaturedPostsSidebarCard />
             <ExploreTopicsSidebarCard />
             <PopularTagsSidebarCard />

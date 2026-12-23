@@ -542,5 +542,11 @@
         "detailTitle": "Etiqueta: #{tag}",
         "detailSubtitle": "Publicaciones, guías y recursos vinculados a la etiqueta #{tag}.",
         "noArticles": "No hay publicaciones asociadas a esta etiqueta actualmente."
+    },
+    "CompanionLab": {
+        "title": "Laboratorio práctico",
+        "description": "Archivos de configuración comentados, ejemplos de Docker y scripts de verificación listos para ejecutar en una VM limpia.",
+        "openLab": "Abrir laboratorio en GitHub",
+        "vmGuide": "Preparar VM limpia"
     }
 }
